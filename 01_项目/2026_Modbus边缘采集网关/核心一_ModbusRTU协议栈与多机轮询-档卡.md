@@ -163,7 +163,7 @@ Git 分支没有"介绍文档"字段，分支说明可放在 Draft PR；Release 
 
 ### frame 层行为不变量
 
-`frame_slot_t` 五字段（`rx_active / time_counter / frame_ready / rx_count / overflow`）每个恰好一个写者一个读者，这是免锁的全部依据；不变量表、标志位三问与 overflow 跨帧污染链见 [[C_跨中断共享变量_volatile_static与标志位三问]]。旧变量名映射（`DataCounter_*`、`RxInterruptFlag*` 等）留档在 [[进度_2026-11-14_M1M2重构理解度自测]]。
+`frame_slot_t` 五字段（`rx_active / time_counter / frame_ready / rx_count / overflow`）每个恰好一个写者一个读者，这是免锁的全部依据；不变量表、标志位三问与 overflow 跨帧污染链见 [[C_跨中断共享变量_volatile_static与标志位三问]]。旧变量名映射（`DataCounter_*`、`RxInterruptFlag*` 等）留档在 [[进度_M1M2重构理解度自测]]。
 
 ### 判帧窗口锁死吞吐上限（实测推论）
 
