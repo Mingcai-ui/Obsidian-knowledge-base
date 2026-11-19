@@ -7,11 +7,11 @@
 
 # 草稿_Modbus_RS485_PC_README更新
 
-> 用途：代码仓库 `H:\Projects\CubeIDE\Modbus_RS485_PC` 三段式提交的**第③段（docs）**材料。
-> 应用方式：用下方分隔线之后的全文覆盖 `README.md`，`git diff` 审阅后随第③段提交。
-> 提交后本文件即消耗，删除即可（git 历史兜底）。
-> 事实核对：AI 于 2026-11-19 读工作区代码（`modbus_proto.h/.c`、`register_map.h`、`diag.h`、`modbus_rtu.h/.c`、`main.c`、`build.sh`）+ 用户 11-19 上板实测口述。
-> 附带发现：清单第 8 条「modbus_rtu.c 文件头 PB2」已随 M3 重写消失（新文件头无 PB2，方向脚收在 Mb_port），第③段只剩 README，无需再改代码注释。
+> ⚠️ 2026-11-19 晚更新：用户已单提交 `40275e0` 自写 README 结构表 + v2.3.0 更新日志，**本草稿不再全文覆盖**（会吞掉用户自写内容），改为增量补丁素材：
+> ① 下方 §5.4 节补入 README 第 5 节末尾；② §6 已知限制表替换旧表；③ 订正 v2.3.0 日志与 commit message 遗留的「上板回归尚未做」为「11-19 上板回归通过」（commit message 不改历史，docs 提交里说明即可）。
+> 用途：代码仓库 `H:\Projects\CubeIDE\Modbus_RS485_PC` 的 docs 订正提交材料。应用后本文件消耗删除。
+> 事实核对：AI 于 2026-11-19 读工作区代码 + 用户 11-19 上板实测口述。
+> 附带发现：清单第 8 条「modbus_rtu.c 文件头 PB2」已随 M3 重写消失（新文件头无 PB2，方向脚收在 Mb_port）。
 
 ---
 
