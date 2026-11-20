@@ -1,0 +1,22 @@
+{
+  "说明": "C命名规范机器词表（唯一事实源）。06_工具箱/命名检查.py 直接读取本文件；改词表先改这里，再同步 C命名规范_规则.md 与 C命名规范_AGENTS粘贴版.md。",
+  "更新": "2026-11-20",
+  "banned_everywhere": ["data", "info", "tmp", "temp", "val", "var", "obj", "item", "thing", "flag", "cfg", "rt", "idx", "bc", "exc"],
+  "banned_longlived": ["buf", "cnt", "len"],
+  "shortlived_ok": ["len", "buf", "addr", "value", "crc", "req", "resp", "out", "now", "ch"],
+  "abbrev_whitelist": ["mb", "rtu", "crc", "uart", "rs485", "pc", "i2c", "spi", "tx", "rx", "reg", "coil", "addr", "len", "buf", "cnt", "req", "resp", "ms", "us", "hal", "gpio", "dma", "oled", "dht11", "mpu6050"],
+  "concept_expansions": {
+    "cfg": "config",
+    "rt": "runtime",
+    "idx": "index",
+    "bc": "byte_count",
+    "exc": "exception",
+    "comp": "component",
+    "cbs": "callbacks"
+  },
+  "loop_index_ok": ["i", "j", "k"],
+  "exempt_files": ["OLED.c", "OLED.h", "OLED_Data.c", "OLED_Data.h", "dht11.c", "dht11.h", "mpu6050.c", "mpu6050.h"],
+  "exempt_prefixes": ["HAL_", "OLED_", "DHT11_", "MPU6050_", "Kalman_"],
+  "legacy_identifiers": ["uartDataHandler_PC", "uartDataHandler_Modbus", "MODBUS_CRC16", "DataCounter_Modbus", "uartPacketComplatedFlag", "RxInterruptFlag", "uartTimeCounter", "ModbusRx", "Kalman_getAngle"],
+  "skip_dirs": ["Drivers", "build", ".git", ".obsidian", ".trae", "_diff_snapshot", "Middlewares"]
+}
