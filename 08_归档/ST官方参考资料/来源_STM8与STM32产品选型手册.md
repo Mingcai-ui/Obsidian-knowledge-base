@@ -5,6 +5,7 @@
 来源: ST 官方《STM8 and STM32 product selection guide》
 创建: 2026-09-02
 ---
+> ⚠️ 已归档：本件「状态: 归档」，对应 PDF 原件见本目录，此处仅留档。请勿在此更新。
 
 # 来源_STM8与STM32产品选型手册
 
