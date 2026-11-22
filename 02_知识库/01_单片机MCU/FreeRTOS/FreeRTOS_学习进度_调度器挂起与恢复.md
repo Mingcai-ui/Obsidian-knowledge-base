@@ -8,7 +8,7 @@
 # 进度 · 调度器挂起与恢复（源码精读）
 
 > 入口：从 `vTaskDelay` 底层跳入 `vTaskSuspendAll` / `xTaskResumeAll`。属任务A 之后的源码层精读，不是 API 用法复习。
-> 关联：[[FreeRTOS_索引]]、[[FreeRTOS_学习进度_2026-10-24]]
+> 关联：[[FreeRTOS_索引]]、[[FreeRTOS_学习进度_中断管理与临界区]]
 
 ## 一、学了什么
 

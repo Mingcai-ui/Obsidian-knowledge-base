@@ -9,7 +9,7 @@
 
 > **定位**：裸机 HAL 知识（CubeMX 工程通用，不是 FreeRTOS 专属）。中断与 RTOS 调度器的交互（BASEPRI / 临界区 / PendSV）在 [[FreeRTOS_中断管理与临界区]]。
 > **平台**：STM32F103C8T6 / HAL / CubeMX 生成 + VS Code + EIDE
-> **来源**：UART_Task 工程 2026-10-24~25 实测蒸馏（过程见 [[FreeRTOS_学习进度_2026-10-24]]）；对应排坑见 [[FreeRTOS_阶段一故障合集]] 第 7~8 坑。
+> **来源**：UART_Task 工程 2026-10-24~25 实测蒸馏（过程见 [[FreeRTOS_学习进度_中断管理与临界区]]）；对应排坑见 [[FreeRTOS_阶段一故障合集]] 第 7~8 坑。
 > **能力档位：半懂** —— 三真相源不一致是自己排查修的；"为什么 Init 不够"、"为什么高级定时器不要 MOE"是被告知的，未做对照实验。
 
 ## 1. TIM 中断链路：从配置到触发（缺的那一步）
@@ -87,5 +87,5 @@ void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_base_handle)
 
 - [[FreeRTOS_中断管理与临界区]] — 中断与 FreeRTOS 调度器的交互（BASEPRI / 临界区 / PendSV）
 - [[FreeRTOS_阶段一故障合集]] — 第 7~8 坑（本篇原理对应的真实故障）
-- [[FreeRTOS_学习进度_2026-10-24]] — 本轮过程记录与能力判定
+- [[FreeRTOS_学习进度_中断管理与临界区]] — 本轮过程记录与能力判定
 - [[STM32F103C8T6-芯片资源与PinMux速查]] — 芯片资源与引脚

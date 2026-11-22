@@ -39,7 +39,7 @@
 
 ### 未验证（本阶段最大缺口）
 
-1. ~~编译 → 烧录 → 观察的闭环~~ ✅ **已关闭（2026-10-24）**：`delay_us_noint` 版本烧录实测，"闪 4s → 停 5s"对得上。见 [[FreeRTOS_学习进度_2026-10-24]]。
+1. ~~编译 → 烧录 → 观察的闭环~~ ✅ **已关闭（2026-10-24）**：`delay_us_noint` 版本烧录实测，"闪 4s → 停 5s"对得上。见 [[FreeRTOS_学习进度_中断管理与临界区]]。
 2. ~~调试器取证~~ 🟡 **部分关闭（2026-10-25）**：cortex-debug + JLink 环境从零打通，断点 / 单步 / 调用栈 / 局部变量已会，`xTotalHeapSize=3072` 已实测；但 `pxCurrentTCB->pcTaskName` 与 `xPortGetFreeHeapSize()` 还没查，WATCH / Peripherals 面板未打开。见 [[EIDE_JLink_调试环境搭建]]。
 3. 队列改成 16 × `uint32_t` 之后的实测结果尚未回报。
 
@@ -65,7 +65,7 @@
 
 ## 五、下一步（按优先级）
 
-1. ~~**建立闭环习惯**：每次改动先确认 `build/Debug/*.elf` 时间戳变了，再讨论现象。~~ ✅ 已兑现（2026-10-24 烧录实测闭环，见 [[FreeRTOS_学习进度_2026-10-24]]）
+1. ~~**建立闭环习惯**：每次改动先确认 `build/Debug/*.elf` 时间戳变了，再讨论现象。~~ ✅ 已兑现（2026-10-24 烧录实测闭环，见 [[FreeRTOS_学习进度_中断管理与临界区]]）
 2. **把四个 Watch 用熟**（🟡 部分兑现：调试器已打通、`xTotalHeapSize` 已实测；其余表达式与 WATCH 面板未用）：
    - `((Queue_t*)LEDQueueHandle)->uxItemSize`
    - `((Queue_t*)LEDQueueHandle)->uxLength`

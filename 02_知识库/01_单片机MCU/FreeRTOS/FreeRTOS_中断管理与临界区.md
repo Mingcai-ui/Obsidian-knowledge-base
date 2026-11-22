@@ -8,7 +8,7 @@
 # FreeRTOS 中断管理与临界区
 
 > **平台**：STM32F103C8T6 / HAL / FreeRTOS 10.3.1（CMSIS-OS2）/ TIM4 作 HAL 时基 / VS Code + EIDE
-> **来源**：[[FreeRTOS_学习进度_2026-10-24]] 本轮（UART_Task 工程，2026-10-24~25 实测 + 十六题答辩校准）蒸馏；对应排坑见 [[FreeRTOS_阶段一故障合集]] 第 7~10 坑。
+> **来源**：[[FreeRTOS_学习进度_中断管理与临界区]] 本轮（UART_Task 工程，2026-10-24~25 实测 + 十六题答辩校准）蒸馏；对应排坑见 [[FreeRTOS_阶段一故障合集]] 第 7~10 坑。
 > **能力档位：半懂** —— 机理已成文，部分结论经 AI 纠正 / 答辩校准；对照实验（实验 C~F）尚未做，边界未实测。
 
 ## 1. TIM 中断链路（摘要，全文已迁出）
@@ -107,7 +107,7 @@ HAL_Delay 等 uwTick 变量
 2. `portSET_INTERRUPT_MASK_FROM_ISR()` 返回的是**旧 BASEPRI 值**（供之后恢复用），不是 0/1 开关状态。
 3. `configASSERT( (portNVIC_INT_CTRL_REG & portVECTACTIVE_MASK) == 0 )` 检查的是 `ICSR.VECTACTIVE` —— 判断当前是否在中断上下文（任务级临界区不许在 ISR 里用）。
 
-**未整理（缺口）**：`FromISR` 那对函数（`portSET/CLEAR_INTERRUPT_MASK_FROM_ISR` 的保存-恢复用法、`xxxFromISR` API 族）完全空白，见 [[FreeRTOS_学习进度_2026-10-24]] 未验证清单。
+**未整理（缺口）**：`FromISR` 那对函数（`portSET/CLEAR_INTERRUPT_MASK_FROM_ISR` 的保存-恢复用法、`xxxFromISR` API 族）完全空白，见 [[FreeRTOS_学习进度_中断管理与临界区]] 未验证清单。
 
 ## 7. 调度器挂起 / 恢复（任务C 前置，半懂）
 
@@ -125,7 +125,7 @@ HAL_Delay 等 uwTick 变量
 
 - [[STM32_定时器中断_Msp与中断链路]] — 裸机 HAL：TIM 中断链路与 MspInit 分工（本篇 §1 全文迁出处）
 - [[FreeRTOS_索引]] — 目录入口
-- [[FreeRTOS_学习进度_2026-10-24]] — 本轮能力判定、答辩记录、下一步
+- [[FreeRTOS_学习进度_中断管理与临界区]] — 本轮能力判定、答辩记录、下一步
 - [[FreeRTOS_阶段一故障合集]] — 第 7~10 坑（本轮四个真实故障）
 - [[EIDE_JLink_调试环境搭建]] — 调试器环境与使用技巧
 - [[FreeRTOS_任务管理与消息队列]] — 前一篇原理笔记（任务 / 队列）
