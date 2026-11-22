@@ -1,7 +1,7 @@
 ---
 类型: 索引
 状态: 进行中
-标签: [freertos, cmsis-rtos2, stm32, 索引, moc]
+标签: [freertos, CMSIS-RTOS2, stm32, 索引, MOC]
 创建: 2026-10-23
 ---
 

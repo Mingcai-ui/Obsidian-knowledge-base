@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 进行中
-标签: [freertos, cmsis-rtos2, stm32, cubemx, 速查表, api]
+标签: [freertos, CMSIS-RTOS2, stm32, CubeMX, 速查表, api]
 创建: 2026-10-23
 ---
  

@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 进行中
-标签: [freertos, stm32, 中断管理, 临界区, basepri, pendsv, nvic]
+标签: [freertos, stm32, 中断管理, 临界区, basepri, pendsv, NVIC]
 创建: 2026-10-25
 ---
 
