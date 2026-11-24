@@ -1,16 +1,18 @@
+---
+类型: 工具
+状态: 进行中
+标签: [Modbus, 喂AI, 知识库, 2026-11-24]
+创建: 2026-11-24
+---
 
-## 文档用途与阅读指引（精简版 · 专喂网页端 AI）
+# 知识库合一 · 喂网页端 AI 版（提纯版）
 
-本文件是「Modbus 边缘采集网关」项目的**记忆上下文**，用途：弥补网页端 AI 无法访问本地知识库。网页 AI 据此了解项目全貌与技术硬约束后，**给出贴合的代码/解释（不直接改文件）**，由用户自己复制、动手、理解。
+> 用途：本文件是「Modbus 边缘采集网关」项目的技术事实快照，供网页端 AI 了解项目全貌（网页端无法访问本地知识库）。
+> 内容口径：只含技术事实（协议/寄存器/CRC/时序/状态机/RTOS 约束/驱动接口/引脚映射/冻结设计边界）与项目既有约定的中性描述，不含对 AI 的行为指令。
+> 项目 RTOS 口径为 CubeMX + CMSIS-RTOS2（见二-13），不是原生 FreeRTOS。
+> 主站代码的唯一基线是「一-8 主站代码现状」；旧的主站进度/裁决/理解债记录已删除（git 历史可查）。
 
-请 AI 遵循：① 写代码必须符合「二-13 RTOS项目栈约束卡」（CubeMX+CMSIS-RTOS2 口径，别给原生 FreeRTOS）；② 讲到用户能跟上的深度，遵守「AI 不可代写边界」；③ 当前理解卡点见「一-10 理解债」。
-
-**章节地图**：一·Modbus 网关主档（协议栈/缓存/执行路线/CRC16/排坑/理解债/一帧之旅）｜二·MCU 与 FreeRTOS（驱动+RTOS约束）｜三·C 语言｜四·通讯协议。
-# 知识库合一 · 喂网页端 AI 版（纯技术修剪 · 断链已补回）
-
-> 本文件是「Modbus 边缘采集网关」项目喂**网页端 AI** 的记忆上下文，按"对写/讲代码有没有用"这把尺子修剪：
-> **保留**全部技术事实（协议/寄存器/CRC/时序/状态机/RTOS 约束/驱动接口/引脚映射/冻结设计边界），
-> 请 AI 写代码遵守「二-13 RTOS 项目栈约束卡」（CubeMX+CMSIS-RTOS2，别给原生 FreeRTOS）。
+**章节地图**：一·Modbus 网关主档（协议栈/缓存/执行路线/CRC16/排坑/主站代码现状/一帧之旅）｜二·MCU 与 FreeRTOS（驱动+RTOS约束）｜三·C 语言｜四·通讯协议。
 
 # 一、Modbus 边缘采集网关（项目技术主档）
 
@@ -72,29 +74,28 @@
 3. 故障隔离：单从机掉线时其余从机数据新鲜度不受影响
 4. 数据完整性：断网 1 小时后补传完整率 100%
 
-## AI 不可代写边界（纪律）
+## 项目学习纪律（既有约定的事实描述）
 
-- **必须手写并逐行吃透**：3.5T 帧检测状态机、CRC16、轮询调度器、环形缓冲判空/判满与 overrun 策略、W25Q64 分页写/擦除逻辑
-- AI 只做加固：CubeMX 初始化、上位机界面、文档
-- Git：本项目仓库**自己建、自己推**（补上零基础的短板）
+- 本项目采用「闭卷手写 + 上板验证」的学习方式：3.5T 帧检测状态机、CRC16、轮询调度器、环形缓冲判空/判满与 overrun 策略、W25Q64 分页写/擦除逻辑由学习者手写并逐行吃透。
+- AI 在项目中的分工是生成、审查、文档（含 CubeMX 初始化、上位机界面）；AI 产出的代码经学习者逐行复述并上板验证后合入。
+- Git 仓库由学习者自建自推。
 
-### 集成纪律
+### 集成纪律（项目约定）
 
-- **可运行基线不等于可理解基线**：基线必须能逐行讲清接收路径，不能只选功能最全的版本
-- **模块能力与集成能力分开验收**：单模块跑通不代表能合入系统
-- 每天只推进一个新模块；同一天的第二项工作只能是该模块的验证或加固
-- 每个模块必须同时具备：闭卷写出的核心函数、上板可见现象
-- 新增接收路径通过适配层连接旧解析器；合入阶段保持 `modbus_rtu.c` 零改动
-- AI 只承担生成、审查和文档工作，不担任集成者或作者；AI 代码必须逐行复述并上板验证后才能合入
-- 多变量不得同时合入；每次修改必须留下可回退中间态，避免失去故障定位锚点
+- 可运行基线 ≠ 可理解基线：基线以"能逐行讲清接收路径"为准，不以功能最全为准
+- 模块能力与集成能力分开验收：单模块跑通不代表能合入系统
+- 每天只推进一个新模块；同一天的第二项工作是该模块的验证或加固
+- 每个模块同时具备：闭卷写出的核心函数、上板可见现象
+- 新增接收路径通过适配层连接旧解析器；合入阶段 `modbus_rtu.c` 零改动
+- 多变量不同时合入；每次修改留下可回退中间态，保留故障定位锚点
 
 ## 当前技术护栏
 
 - 定性 0x02 恒 0 病因：需冷启动 ×3 复核。
-- 主站主线：上板轮询 0x01 + 0x02 完成 P0 闭环（执行计划见一-8）。
+- 主站主线：上板轮询 0x01 + 0x02 完成 P0 闭环；主站代码尚未实现，现状见一-8。
 - 进 P1 前补验证缺口：255 长帧、真实帧率上限、恢复 DHT11 采样门控；FreeRTOS 只用于网关，传感器节点永久裸机。
 
-护栏：不写"每传感器一个组包函数"；从站收口后不再继续扩展旁支，主站协议栈按档卡纪律手写。
+护栏：不写"每传感器一个组包函数"；从站收口后不再继续扩展旁支；主站协议栈属手写项。
 
 ## 硬件清单
 
@@ -397,7 +398,7 @@ Modbus RTU 没有统一帧长字段，接收侧依靠 3.5T 静默确定边界。
 
 1. **两件套**：闭卷写出的核心函数 + 上板可见现象，缺一不合。
 2. **单变量推进**：一次只动一个模块；基线选"能逐行讲清接收路径"的版本，不选"功能最全"的版本——可运行基线 ≠ 可理解基线。
-3. **AI 契约**：AI 只做生成器/审查者/文档，不做集成者、不做作者；AI 产出须逐行复述 + 上板验证后方可合入。
+3. **AI 分工约定**：AI 承担生成器/审查者/文档；产出经逐行复述 + 上板验证后合入，集成与作者由学习者承担。
 4. **基准只认可执行对照物**：协议规范原文 / crccalc.com（必须选 CRC-16/MODBUS，不是 ARC）/ 实测仪器。AI 口答不算数——LLM 对 `11 03 00 6B 00 03` 给出错误值 0x683B 已实证。
 
 ## 3. 拆解步骤
@@ -990,7 +991,7 @@ ESP32 固件完成 WiFi 连接 + MQTT 连接（QoS1、断线重连为大纲 Do �
 | `func & 0x80` 字段布局分叉 | **未验证** |
 | 长度→CRC→地址三层闸门、地址丢弃及四路计数 | **已掌握** |
 | 主从角色、帧方向、透传桥和原始二进制传输 | **已掌握** |
-| 主站应答解析代码 | **半懂** |
+| 主站应答解析代码 | **未验证** |
 | 主站轮询状态机 | **未验证** |
 | DE 切换时序 | **半懂** |
 | RS485 接线、负载端供电排查、PC 工具读表及原始帧换算 | **已掌握** |
@@ -1186,68 +1187,286 @@ F1 硬件 CRC 唯一对应的标准变体：**CRC-32/MPEG-2**（已用逐字节�
 
 - 255 字节合法长帧未上板。
 - `FRAME_GAP_MS=5` 的 175~200 帧/秒上限从未真验证（PC 侧 USB Latency 16ms 掩盖）。
-- 主站轮询状态机：参考实现已采纳、上板验证受阻——这是 P0 的另一半，清零标准见一-10 理解债。
+- 主站轮询状态机：未实现——这是 P0 的另一半；当前工程仅有收帧校验骨架，见一-8 主站代码现状。
 
-## 一-8　一-8 主站P0执行计划
+## 一-8　主站代码现状（事实快照 · 2026-11-24）
 
-# 一-8 主站P0执行计划
+> 本节是主站代码的唯一基线，原样收录当前工程源码。旧的「进度交接 / 冲突裁决 / P0 执行计划 / 理解债」记录已删除（git 历史可查），主站进度以本节代码为准。
+> 工程路径：`Modbus_zhu/Core/APP/Modbus/`（非 git 仓库）。
+> 事实：当前仅实现 `mb_master_buf_crc`（收帧六步校验）；`mb_master_init / mb_master_poll / build_read_request / fail_transaction / finish_transaction / mb_master_print` 在头文件中均为注释掉的骨架；`main.c` 只调 `frame_poll(FRAME_CH_RS485, ...)` 取帧，尚未接入主站，主站模块当前未参与运行。
+> 已知缺口（实读核对）：`swallow_until_ms` 无检查/写入；`mb_addr_mismatch_count` 已定义未使用；长度失败分支 `consec_fail` 清 0（其余失败分支为 ++）；成功时写 `next_send_ms`、`last_ok_ms` 未写；CRC 调用把 `len` 截断为 `uint8_t`；`.c` 文件头大注释为旧完整版遗留，与代码本体不符，以函数本体为准。
 
-> 目标：主站轮询状态机上板，轮询 0x01 + 0x02 成功，**P0 闭环**（主档卡行动顺序第 3 步）。
-> 参考实现：代码仓库 `.workbuddy/ref/master-p0/mb_master.c/h`（AI 参考，未入库）。
-> 纪律：核心函数闭卷手写 → 对照参考逐行复述 → 上板验证；每天只推进一个新模块。
+### mb_master.h（当前全文）
 
-## 〇、认知校正
+```c
+#ifndef __MB_MASTER_H__
+#define __MB_MASTER_H__
 
-1. **帧判断不复制**：frame 层两路通用，主站经 `frame_poll(FRAME_CH_RS485, ...)` 消费。
-2. **解包 = 六步应答验证检查表**：地址匹配 → 长度下限 + CRC 整帧回灌 → `func & 0x80` 异常分支（定长 5）→ func / byte_count / 总长三者自洽（`bc == reg_count×2`、`len == 3+bc+2`）→ 大端拷数据 → 记账收尾。
-3. **请求帧不写死数组**：应答验证需要 `reg_count`，配置表 `{addr, reg_start, reg_count}` 省不掉；有表后请求帧现场组 6 字节 + CRC。写死数组制造第二份事实源。
-4. **主站真正的新核心**：非阻塞状态机 + 超时预算 + 重试 + 总线使用权（PC 帧排队）+ 迟到帧吞掉窗口。从机代码里没有。
-5. **参考实现是 M2 前的旧 API**：`UART_Buf.h` / `ModbusRx` / `DataCounter_Modbus` / `uartPacketComplatedFlag` 已删，`char` 缓冲已改 `uint8_t`。**直接并入编不过**，接收路径须适配 frame 层；「编译通过」历史记录是对旧基线而言。
+#include <stdbool.h>
+#include <stdint.h>
 
-## 一、执行步骤（每步：闭卷 → 上板）
 
-### 步骤 0 · 理解
 
-- 精读参考实现 300 行，徒手绘状态机：`IDLE → SENDING（组帧→DE=1→发→TC后DE=0）→ WAIT_RESP（deadline=now+150ms）→ 收尾`，三个跳转：收到应答 / 超时 / 格式错。
-- 复述三条规矩：① 发之前先清接收状态；② 事务期间总线归主站，PC 帧只能排队；③ 超时后 100ms 内的迟到帧吞掉。
-- 闭卷热身：白纸写出六步验证检查表 + 超时预算推导（150ms = 变送器处理 ~50ms + 9600 请求 8 字节 ~8.3ms + 应答 9 字节 ~9.4ms + 裕量；最坏 150×(1+2 重试)=450ms/台，2 台 900ms < 1s 轮周期，预算自洽）。
+#define MB_MAX_REG   8
 
-### 步骤 1 · frame_reset(ch)
+/* 从机台数。配置数组与运行数组都按这个长度，下标 0..N-1 一一对应同一台。 */
+#define MB_SLAVE_NUM 2
 
-- frame 层新增 `frame_reset(frame_ch_t ch)`：清该通道 `rx_count / time_counter / frame_ready / overflow`（frame_slot_t 字段，写者唯一性不变量保持）。
-- 用途：主站「发前清接收」与超时后丢弃半帧。
-- 验收：编译通过 + 上板回归现有 01/02 路径不受影响。**独立提交留锚点**，不与主站模块混装。
+/* 通信状态：用枚举而不是裸 0/1，IDE 会提示取值，少一个"它到底几是什么意思" */
+typedef enum { 
+        MB_ST_IDLE = 0,         /* 从没成功过 / 初始 */
+        MB_ST_BUSY    ,         
+        MB_ST_OK      ,         /* 上一轮答对了，在线 */
+        MB_ST_ERR     ,         //失败
+        MB_ST_OFFLINE           /* 连续失联攒够阈值，被降级摘出轮询 */
+} MbStatus;
 
-### 步骤 2 · 最小主站：只轮 0x01（核心）
+//失败原因枚举
+typedef enum {
+        MB_ERR_NONE = 0, 
+        MB_ERR_ADDR,            //从机地址错误
+        MB_ERR_LEN,             //数据长度错误
+        MB_ERR_CRC,             //CRC错误
+        MB_ERR_EXCEPTION,       //异常错误
+        MB_ERR_DATA_LEN,        //数据长度错误
+        MB_ERR_TIMEOUT          //超时错误
+} MbErr;
+/* ===========================================================================
+ * 一、配置表 —— "点名簿"。开机填好，运行期只读。
+ *     MB_CFG[i] 就是第 i 台从机的固定设定。改配置=改这张表，不碰运行数组。
+ *     ★ 它是 const：写错地方编译器立刻报错，等于把"只读"这件事焊死。
+ * =========================================================================*/
+typedef struct {
+    uint8_t  addr;        /* 从机地址 0x01 / 0x02 …… 发送时塞进帧第0字节 */
+    uint16_t reg_start;   /* 起始寄存器地址（两级寻址里的"房号"起点） */
+    uint8_t  reg_count;   /* 读几个寄存器；同时是 take_frame 里
+                             byte_count == reg_count*2 那条对账的"配置事实源" */
+    uint16_t timeout_ms;  /* 这台专属超时(你的 150ms)，独立超时=坏一台不拖累别人 */
+    uint8_t  retry_max;   /* 重试用尽前允许重发几次(你的 2) */
+} MbSlaveCfg;
 
-- 闭卷手写 `mb_master.c/h` 最小版：配置表 1 行 `{0x01, 0x0000, 2}`；IDLE→SEND→WAIT_RESP；超时 150ms；暂不做重试。
-- `take_frame()` 六步验证闭卷写，写完对照参考逐行复述差异。
-- 适配点（唯一改动）：`uartDataHandler_Modbus()` 在回显 PC 之前插 `mb_master_take_frame()` 分流；`main.c` 加 `mb_master_init()` + 主循环 `mb_master_poll()`。
-- 输出走 USART3 日志（`MB_MASTER_LOG_ENABLE`；接 Modbus Poll 时置 0，防污染帧流）。
-- **上板验收**：日志持续出 0x01 真实温湿度。注意映射 **0x0000=湿度、0x0001=温度**（与 02 节点相反，勿凭直觉）。
-- 调试期注释 while 内 OLED 块：93ms 阻塞会砸 150ms 超时预算与状态机节拍。
-- 提交。
+extern const MbSlaveCfg MB_CFG[MB_SLAVE_NUM];
 
-### 步骤 3 · 双从机轮询 + 超时重试→ P0 闭环
 
-- 前置：**0x02 冷启动 ×3 先做完**（清单第 1 条），否则 02 读 0 分不清主站 bug 还是 DHT11 采样失败。
-- 配置表加 0x02 行；轮转索引、台间 10ms、整轮 1s、重试 2 次、吞掉窗口 100ms、每从机 ok/err/fails 记账。
-- **上板验收**：两台数据交替出现；拔 0x01 → 0x02 数据新鲜度不受影响（故障隔离初验）；插回 → 自动恢复（fails 清零）。
-- 提交 → **P0 闭环**，主档卡阶段表 P0 打勾。
+/* ===========================================================================
+ * 二、运行状态 —— "成绩单"。每个字段都会在运行中被改写。
+ *     mb_run[i] 与 MB_CFG[i] 是同一台设备的两面：MB_CFG=它的设定，
+ *     mb_run=它此刻的账。所有读写都以"当前下标 i"为准。
+ * =========================================================================*/
+typedef struct {
+        MbStatus status;              /* 在线/离线/降级
+            写: fail_transaction 攒够 consec_fail 置 OFFLINE；周期探测成功置 ONLINE
+            读: mb_master_poll 空闲分支——OFFLINE 的台直接跳过，不占总线 */
 
-### 步骤 4 · PC 帧排队（可推迟到 P1）
+        MbErr    last_err;      // 失败原因，与 status 分开记录
 
-- `mb_master_queue_pc()` 深度 1，`uartDataHandler_PC()` case 0x01 事务期间排队、事务结束转发，转发后总线静默 100ms。
-- 验收：Modbus Poll 经网关读 0x01 与主站轮询共存不冲突。
-- P0 期间 PC 若只作日志观察者，本步不挡闭环。
+        uint32_t ok_count;            /* 成功轮询次数
+            写: mb_master_take_frame 校验全过、收尾时 +1
+            读: 你 P0 验证就看它涨不涨(理解债第四节)；mb_master_print 也读它 */
+        uint32_t last_ok_ms;    // 最后一次成功时刻，判数据新鲜度
 
-## 二、护栏
+        uint32_t err_count;           /* 累计错误次数(只统计，不触发任何降级)
+            写: take_frame 任一校验失败 / fail_transaction 超时 都 +1
+            读: 仅日志与诊断。★和 consec_fail 区分：这个是总账，那个是连号 */
 
-- 闭卷门槛：`take_frame()` 与状态机不闭卷写出就不算拥有（能力基线「主站轮询状态机：未验证」翻档的唯一证据）。
-- 单变量：frame_reset 独立提交；薄壳改动是唯一合入点；多变量不得同时合入。
-- 后续设计决策（不在 P0 做）：轮询数据是否填 register_map 让 PC 把网关当从机读（数据集中器模式）——P1/P3 再拍板。
+        uint8_t  consec_fail;         /* 连续"失联"次数 —— 触发降级的就是它
+            写: ① 超时(fail_transaction、且重试用尽)时 +1
+                ② 收到【异常应答】时清 0(它证明从机活着) ← 理解债第1条的落点
+            读: 攒到阈值→status=OFFLINE */
 
----
+        uint8_t  retry_left;          /* 本次还剩几次重试(s_retry_count 的家)
+            写: build_read_request 发请求前置成 retry_max；
+                超时但 retry_left>0 → 不结案、-1、原地重发同一台(索引不动)
+            读: fail_transaction 判"还能不能再试" ← 理解债第5条 retry 的落点 */
+
+        uint32_t next_send_ms;        /* 下一次该给它发请求的时刻
+            写: finish_transaction 结案时定(now+周期)
+            读: mb_master_poll 空闲分支判"到点没" */
+
+        uint32_t swallow_until_ms;    /* 迟到帧屏蔽窗口截止时刻(s_swallow_until_ms 的家)
+            写: 超时且重试用尽、真正结案推索引那一刻 = now+100ms
+            读: 接收入口——窗口内进来的帧一律丢弃，不进 take_frame 记账
+                ← 理解债第4条"迟到帧不冤枉人"的落地机制 */
+
+        uint16_t reg_values[MB_MAX_REG];  /* ★"结构体里第一项是数组"那种：这台读回的
+                                       寄存器值，一行=一个寄存器
+            写: take_frame 第⑤步大端拷贝进来(长度=MB_CFG[i].reg_count)
+            读: mb_master_print / 以后上云 / 离线缓存
+            读法拆三步: mb_run[i].reg_values[j] = 第 i 台的第 j 个寄存器 */
+} MbSlaveRun;
+
+/* 运行状态数组（可写），与 MB_CFG 同下标对齐 */
+extern MbSlaveRun mb_run[MB_SLAVE_NUM];
+
+/* "当前正在服务第几台"的下标 —— 半双工总线一次只问一台，它就是"归属权"指针。
+   ★ 只在结案(finish_transaction)时推进，绝不在发送时推 ← 理解债第3条 */
+extern uint8_t mb_cur;   /* 即 s_slave_configs_index，改名 mb_cur 更短更好读 */
+
+
+/* ===========================================================================
+ * 三、对外接口签名 —— 函数体留白，归你闭卷实现。
+ *     每个函数头上是【你要做的步骤清单】，对照理解债那 5 条来写。
+ * =========================================================================*/
+
+/* 初始化：把 mb_run[] 清零、status=IDLE、MB_CFG 就位、mb_cur=0 */
+// void mb_master_init(void);
+
+// /* 周期心跳，主循环每轮调一次。两个互斥分支(理解债第2条：锁必由出口解)：
+//    - 若在等应答: 判 now>=deadline 没 → 没就啥也不做;超时就走超时(重试/降级/结案)
+//    - 若空闲(总线已解锁): 判 MB_CFG[mb_cur] 这台到点(next_send_ms)且在线 →
+//                          调 build_read_request 发它; OFFLINE 跳过; 全部问完转下一轮 */
+// void mb_master_poll(void);
+
+// /* 组一台的 0x03 请求帧(8 字节)、拉 DE 发送、TC 后切回接收、置 retry_left、记 deadline。
+//    发之前先 frame_reset(该通道)—— 理解债自查第3条：否则上帧残留被当应答。
+//    ★发送阶段【不要】推进 mb_cur。 */
+// void build_read_request(void);
+
+/* 收到一帧时调用(由 uartDataHandler_Modbus 分流进来)。六步检查表，逐条短路：
+   ① 地址==MB_CFG[mb_cur].addr ? 否→丢(可能记 ADDR_MISMATCH)，
+        ★【不要给 mb_cur 这台记失败】——它是迟到帧或无关帧，
+          冤枉的就是"当前正在问的台"(理解债第4条)
+   ② 长度>=4 且整帧回灌 CRC==0 ? 否→err_count+1，丢
+   ③ func & 0x80 ? 是→异常应答：从机在线! consec_fail 清 0、err_count+1，结案
+   ④ byte_count==reg_count*2  且  len==3+byte_count+2 ? 否→丢(防拆包/配置错账)
+        (两条等式各防什么 = 理解债第2条)
+   ⑤ 大端把数据拷进 mb_run[mb_cur].reg_values[]
+   ⑥ ok_count+1、consec_fail 清 0 → finish_transaction */
+void mb_master_buf_crc(const uint8_t *buf, uint16_t len);
+
+// /* 失败(超时/重试用尽)记账 + 结案。先判 retry_left: >0 则重发同台下推，=0 才
+//    consec_fail+1、定降级、finish_transaction。 */
+// void fail_transaction(void);
+
+// /* 结案三件事，必须是一个原子动作：① 解锁总线 ② 推进 mb_cur ③ 定 next_send_ms。
+//    ★ 推索引只在结案发生 —— 这是接收侧地址校验、记账归属能成立的前提(第3条)。 */
+// void finish_transaction(void);
+
+// /* 把 mb_run[mb_cur].reg_values / status 打到日志口(USART1)。
+//    ★已知缺陷(你笔记第五节)：print 若放在 finish_transaction 推索引之后调用，
+//      mb_cur 已指向下一台，会读错对象。正确调用点在 take_frame 的⑤⑥之间，
+//      此时 mb_cur 还指着本次应答的那台。 */
+// void mb_master_print(void);
+
+// /* 帧层适配(从站已写好，主站复用)：发前清该通道接收状态 */
+// void frame_reset(int ch);
+
+#endif /* MB_MASTER_SKELETON_H */
+```
+
+### mb_master.c（当前全文）
+
+```c
+/*
+ * mb_master.c —— Modbus RTU 主站（请求-应答事务模型）
+ *
+ * 【事务模型】
+ *
+ *   IDLE ──到点(s_next_poll_until_ms)──> 发出请求 ──> WAIT_RESPONSE
+ *     ↑                                                   │
+ *     │                                                   ├─ 合法应答 ──> 记账 + finish_transaction
+ *     │                                                   ├─ 异常应答 ──> 记账 + finish_transaction
+ *     │                                                   ├─ 格式错   ──> 记账 + finish_transaction
+ *     └────────────── finish_transaction ─────────────────└─ 到 deadline ──> 记账 + finish_transaction
+ *
+ *   关键纪律：索引 s_slave_configs_index 只在 finish_transaction() 里推进，
+ *   绝不和"发送"绑定。这样 WAIT_RESPONSE 期间索引始终指向"刚发出去的那台"，
+ *   接收侧的地址校验才有唯一正确的比对对象；开环式"发完就推索引"会让所有
+ *   应答因为地址对不上而被静默丢弃。
+ *
+ * 【三条不能省的规矩】
+ *   1. 发之前先 frame_reset() —— 否则上一帧的尾巴会被判成本次应答；
+ *   2. 事务期间总线归主站，不发新请求（s_is_awaiting_response 就是总线锁）；
+ *   3. 锁必须由两个出口之一解开：收到应答，或等到 deadline。
+ *      只有前者 → 应答一丢就永久卡死；只有后者 → 无意义地等满超时。
+ *
+ * 【参数语义】
+ *   MB_MASTER_RESPONSE_TIMEOUT_MS 是 WAIT_RESPONSE 的最长停留时间，
+ *   不是"预计应答耗时"；MB_MASTER_SLAVE_GAP_MS 是结案到下一次发送之间的
+ *   最小礼貌间隔，不是"给对方留的应答预算"——应答预算由 deadline 管。
+ */
+#include "mb_master.h"
+#include "main.h"
+#include "CRC16.h"
+#include "Mb_port.h"
+#include "frame.h"
+#include <stddef.h>
+#include <string.h>
+
+/* 0x03 读保持寄存器请求的定长：地址 + 功能码 + 起址(2) + 个数(2) + CRC(2) */
+#define MB_REQUEST_LEN      8u
+/* 合法应答的最短长度：地址 + 功能码 + 异常码 + CRC(2) */
+#define MB_RESP_MIN_LEN     5u
+#define MB_EXCEPTION_LEN    5u
+
+/* ================= 从机表：加一台从机 = 加一行 =================*/
+const MbSlaveCfg MB_CFG[MB_SLAVE_NUM] = {
+    {0x02, 0x0000, 2, 150, 2},   //从机地址、起始地址、读取寄存器数量、超时等待时长、重试次数
+    {0x01, 0x0000, 2, 150, 2},   
+};
+
+MbSlaveRun mb_run[MB_SLAVE_NUM];    //从机状态
+uint8_t mb_cur;     //索引变量
+uint32_t mb_addr_mismatch_count;     // 全局：无关帧/迟到帧计数，不进 mb_run
+
+//收到一帧进行校验检测
+void mb_master_buf_crc(const uint8_t *buf, uint16_t len)
+{
+    uint16_t buten = (uint16_t)MB_CFG[mb_cur].reg_count * 2;   //数据长度
+
+    if(buf[0] != MB_CFG[mb_cur].addr)
+    {
+        mb_run[mb_cur].err_count++;
+        return;
+    }
+    //校验长度
+    if(len < MB_RESP_MIN_LEN)
+    {
+        mb_run[mb_cur].status = MB_ST_ERR;   //长度不正常，直接返回 状态机修改
+        mb_run[mb_cur].last_err = MB_ERR_LEN;   //失败原因记录
+        mb_run[mb_cur].err_count++;
+        mb_run[mb_cur].consec_fail = 0;
+        return;
+    }
+    //crc校验检测
+    if(modbus_crc16((const char*)buf, (uint8_t)len) != 0)
+    {
+        mb_run[mb_cur].status = MB_ST_ERR;//CRC校验不通过，直接返回 状态机修改
+        mb_run[mb_cur].last_err = MB_ERR_CRC;
+        mb_run[mb_cur].err_count++;
+        mb_run[mb_cur].consec_fail++;
+        return;
+    }
+    if(buf[1] & 0x80)   //返回异常码
+    {
+        mb_run[mb_cur].status = MB_ST_ERR;
+        mb_run[mb_cur].last_err = MB_ERR_EXCEPTION;
+        mb_run[mb_cur].err_count++;
+        mb_run[mb_cur].consec_fail = 0;
+        return;
+    }
+    if(buf[2] != buten || len != (uint16_t)(3 + buten + 2))   //返回数据异常
+    {
+        mb_run[mb_cur].status = MB_ST_ERR;
+        mb_run[mb_cur].last_err = MB_ERR_DATA_LEN;
+        mb_run[mb_cur].err_count++;
+        mb_run[mb_cur].consec_fail++;
+        return; 
+    }
+
+    for(uint8_t i = 0;i<MB_CFG[mb_cur].reg_count;i++)
+    {
+        mb_run[mb_cur].reg_values[i] = (uint16_t)(buf[3 + i * 2] << 8 | buf[3 + i * 2 + 1]);
+    }
+    mb_run[mb_cur].ok_count++;  
+    mb_run[mb_cur].consec_fail = 0; 
+    mb_run[mb_cur].status = MB_ST_OK;   
+    mb_run[mb_cur].next_send_ms = HAL_GetTick();    //记录当前成功时间戳
+}
+
+
+/* ================= 内部函数 ================= */
+```
 
 ---
 
@@ -1313,57 +1532,7 @@ F1 硬件 CRC 唯一对应的标准变体：**CRC-32/MPEG-2**（已用逐字节�
 
 ---
 
-## 一-10　理解债_MB主站事务状态机
-
-# 理解债：Modbus 主站事务状态机（mb_master.c）
-
-> 触发条件：主站参考实现已整体采纳，功能尚未验证通过（PC 侧无返回）。
-> 按约定，本文件清零前不进下一个功能。
-
-## 一、采纳了什么
-
-文件：`mb_master.c`（工程内相对路径 `Core/APP/Modbus/`，全量源码在独立代码仓库）
-
-| 函数 | 职责 |
-|---|---|
-| `finish_transaction` | 结案三件事：解锁 → 推进索引 → 定下一次发送时刻 |
-| `fail_transaction` | 失败记账（status / error_count / consecutive_fail）+ 结案 |
-| `build_read_request` | 组 8 字节 0x03 请求；发送前置锁、记 deadline |
-| `mb_master_poll` | 两分支：等答判超时 / 空闲判到点 |
-| `mb_master_take_frame` | 六步校验：地址 → 长度+CRC → 异常码 → 三者自洽 → 拷贝 → 记账结案 |
-| `mb_master_print` | 自己加的部分，向 PC（USART1）发 reg_values |
-
-## 二、已自查通过（能自己讲出来）
-
-1. 索引只在**结案**时推进，不在发送时推进——这是接收侧地址校验能成立的前提。
-2. `poll` 两条分支互斥；锁必须由两个出口之一解开（收到应答 / 等到 deadline）。
-3. 发送前必须 `frame_reset`，否则上一帧残留会被静默计时器判成本次应答。
-4. 从机表顺序有语义：慢台（0x01，经从站转发 @9600）放最后，吃满一个轮询周期。
-
-## 三、还没看懂（目前是背下来的，不是推出来的）
-
-1. `consecutive_fail_count` 为什么在**异常应答**时要清 0，而不是加 1。
-2. `byte_count == reg_count*2` 与 `frame_len == 3+bc+2` 两条等式各自防的是什么。
-3. 为什么 `poll` 不能自己推索引——"发完就推"到底坏在哪。
-4. 迟到帧（地址不匹配）为什么不能给当前从机记失败。
-5. `s_retry_count`、`s_swallow_until_ms` 将来分别接在哪一步。
-
-## 四、验证方式（未完成）
-
-- 主站 `s_slave_runtime[0].ok_count` 与 `[1].ok_count` 是否在 0x02 / 0x01 之间轮转。
-- 一轮预期约 1145ms：0x02 应答 12ms + gap 20ms + 0x01 应答 105ms + 整轮 1000ms。
-
-## 五、验证受阻记录
-
-> 主站功能验证当前受阻，受阻时的现场状态（PC 侧无返回 / 工程 gpio.c 未配 LED 等易失进度）已删。
-
-## 六、清零标准
-
-第三部分 5 条能对着代码讲出"为什么"，且第四部分验证通过 → 本文件状态改「已清零」。
-
----
-
-## 一-11　走查_一帧之旅_02读寄存器
+## 一-10　走查_一帧之旅_02读寄存器
 
 # 一帧之旅 · 测试帧 `02 03 00 00 00 02 C4 38`
 
