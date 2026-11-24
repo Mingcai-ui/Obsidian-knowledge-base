@@ -1,3 +1,10 @@
+---
+类型: 排坑
+状态: 已完成
+标签: [jlink, JTAG, SWD, stm32, 调试]
+创建: 2026-11-23
+---
+
 # J-Link Port 误设为 JTAG → 找不到 Cortex-M 设备
 
 ## 现象
