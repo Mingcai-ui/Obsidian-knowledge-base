@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 已完成
-标签: [K230, CanMV, nncase, 图像分类, 边缘AI, MicroPython]
+标签: [K230, CanMV, nncase, 图像分类, 边缘AI, micropython]
 创建: 2026-08-22
 ---
 

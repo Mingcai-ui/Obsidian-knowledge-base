@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 已完成
-标签: [K230, Docker, WSL, 环境配置, 模型转换, SSH, Remote-SSH, nncase]
+标签: [K230, docker, WSL, 环境配置, 模型转换, SSH, Remote-SSH, nncase]
 创建: 2026-08-23
 来源: 学不会电磁场B站图文教程
 ---

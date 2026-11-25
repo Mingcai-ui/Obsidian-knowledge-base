@@ -1,7 +1,7 @@
 ---
 类型: 排坑
 状态: 已完成
-标签: [K230, Docker, WSL, SSH, Remote-SSH, VSCode]
+标签: [K230, docker, WSL, SSH, Remote-SSH, VSCode]
 创建: 2026-08-23
 ---
 
