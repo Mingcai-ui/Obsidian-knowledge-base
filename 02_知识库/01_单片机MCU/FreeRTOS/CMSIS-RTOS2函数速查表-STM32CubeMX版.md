@@ -3,6 +3,10 @@
 状态: 进行中
 标签: [freertos, CMSIS-RTOS2, stm32, CubeMX, 速查表, api]
 创建: 2026-10-23
+适用范围: 主题:01_单片机MCU
+文档角色: 知识
+检索策略: 默认
+最后核验: 未核验
 ---
  
 # CMSIS-RTOS2 函数速查表（STM32CubeMX 版）

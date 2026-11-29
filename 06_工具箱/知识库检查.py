@@ -5,9 +5,9 @@
 用法（在知识库根目录）：
     python 06_工具箱/知识库检查.py
 
-契约依据：AI导航.md 第 2 节（frontmatter）、第 5 节（链接规范）
+契约依据：90_系统/知识库契约.md、90_系统/元数据规范.md
 【1】~【3】为结构检查，计入退出码；【4】为内容质量建议项（对话腔 /
-空标签 / 停滞笔记 / 空壳笔记），只提示不计入退出码。
+空标签 / 停滞笔记 / 空壳笔记 / 检索策略风险），只提示不计入退出码。
 """
 import datetime
 import os
@@ -19,10 +19,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {".git", ".workbuddy", ".trae", ".obsidian"}
 TYPES = {"项目", "知识", "板卡", "来源", "排坑", "竞赛", "课程", "工具", "代码", "索引", "个人档案", "进度", "清单"}
 STATES = {"进行中", "已完成", "归档"}
+ROLES = {"规则", "索引", "事实", "知识", "计划", "清单", "参考", "历史", "个人偏好", "模板"}
+RETRIEVAL = {"默认", "个人上下文", "显式历史", "材料处理", "维护任务"}
+SCOPE_PREFIXES = ("全局", "项目:", "主题:", "个人", "历史", "待处理", "知识库维护")
 LINK_EXTS = {".md", ".c", ".h", ".png", ".jpg", ".jpeg", ".xlsx", ".kmodel", ".pdf", ".svg"}
 
 # 模板 / 入口文件不参与 frontmatter 检查
-FM_EXEMPT = {"AGENTS.md", "README.md", "AI导航.md", "知识库上手指南_给师弟.md"}  # 末项为对外分享文档（AI导航 2.3）
+FM_EXEMPT = {"AGENTS.md", "README.md", "知识库上手指南_给师弟.md"}
 FM_EXEMPT_PREFIX = ("07_模板/", "07_模板\\", ".trae/")
 
 LINK_RE = re.compile(r"\[\[([^\]\|#]+)")
@@ -130,7 +133,7 @@ def main():
             m = FM_KEY_RE.match(line)
             if m:
                 fm[m.group(1)] = line.split(":", 1)[1].strip().strip("[]")
-        for key in ("类型", "状态", "标签", "创建"):
+        for key in ("类型", "状态", "标签", "创建", "适用范围", "文档角色", "检索策略", "最后核验"):
             if key not in fm:
                 print(f"  x {rel} -> 缺 {key}")
                 bad += 1
@@ -139,6 +142,32 @@ def main():
             bad += 1
         if fm.get("状态") and fm["状态"] not in STATES:
             print(f"  x {rel} -> 状态「{fm['状态']}」不合法")
+            bad += 1
+        scope = fm.get("适用范围", "")
+        if scope and not scope.startswith(SCOPE_PREFIXES):
+            print(f"  x {rel} -> 适用范围「{scope}」不合法")
+            bad += 1
+        if fm.get("文档角色") and fm["文档角色"] not in ROLES:
+            print(f"  x {rel} -> 文档角色「{fm['文档角色']}」不合法")
+            bad += 1
+        if fm.get("检索策略") and fm["检索策略"] not in RETRIEVAL:
+            print(f"  x {rel} -> 检索策略「{fm['检索策略']}」不合法")
+            bad += 1
+        verified = fm.get("最后核验", "")
+        if verified and verified != "未核验":
+            try:
+                datetime.datetime.strptime(verified, "%Y-%m-%d")
+            except ValueError:
+                print(f"  x {rel} -> 最后核验「{verified}」不是 YYYY-MM-DD 或 未核验")
+                bad += 1
+        if rel.startswith("00_收件箱/") and fm.get("检索策略") != "材料处理":
+            print(f"  x {rel} -> 收件箱文档检索策略必须为 材料处理")
+            bad += 1
+        if rel.startswith("08_归档/") and fm.get("检索策略") not in {"显式历史", "默认", "维护任务"}:
+            print(f"  x {rel} -> 归档文档检索策略必须为 显式历史、默认 或 维护任务")
+            bad += 1
+        if fm.get("适用范围") == "个人" and fm.get("检索策略") != "个人上下文":
+            print(f"  x {rel} -> 个人文档检索策略必须为 个人上下文")
             bad += 1
         legacy = {"type", "status", "trust_level", "platform", "mcu", "package", "created"} & set(fm)
         if legacy:
@@ -178,12 +207,13 @@ def main():
         if fm.get("标签") == "[]":
             print(f"  ! {rel} -> 空标签")
             warn += 1
-        if fm.get("状态") == "进行中" and fm.get("创建") and rel not in STALE_EXEMPT and fm.get("类型") != "索引":
+        verified = fm.get("最后核验", "")
+        if fm.get("状态") == "进行中" and verified and verified != "未核验" and rel not in STALE_EXEMPT and fm.get("文档角色") not in {"规则", "索引", "模板"}:
             try:
-                created = datetime.datetime.strptime(fm["创建"], "%Y-%m-%d").date()
-                age = (today - created).days
+                checked = datetime.datetime.strptime(verified, "%Y-%m-%d").date()
+                age = (today - checked).days
                 if age > STALE_DAYS:
-                    print(f"  ! {rel} -> 进行中已 {age} 天，周归档时关闭或拆分")
+                    print(f"  ! {rel} -> 最后核验已 {age} 天，周维护时复核")
                     warn += 1
             except ValueError:
                 pass
