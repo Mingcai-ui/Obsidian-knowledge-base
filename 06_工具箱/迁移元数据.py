@@ -14,6 +14,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {".git", ".obsidian", ".trae", ".workbuddy"}
 REQUIRED = ("适用范围", "文档角色", "检索策略", "最后核验")
+BANNER_MARKERS = (
+    "> 个人上下文：",
+    "> 待处理材料：",
+    "> 历史文档：",
+    "> 归档参考：",
+    "> 维护记录：",
+    "> 历史学习记录：",
+)
 
 
 def iter_markdown(root: Path):
@@ -64,7 +72,7 @@ def infer(rel: str):
             role = "参考"
         return f"项目:{project}", role, "默认"
     if parts[0] == "02_知识库":
-        topic = parts[1] if len(parts) > 1 else "知识库"
+        topic = re.sub(r"^\d+_", "", parts[1]) if len(parts) > 1 else "知识库"
         if "学习进度" in name:
             role = "历史"
         elif name.startswith("来源_"):
@@ -75,7 +83,7 @@ def infer(rel: str):
             role = "知识"
         return f"主题:{topic}", role, "默认"
     if parts[0] == "03_开发板芯片":
-        topic = parts[1] if len(parts) > 1 else re.split(r"[-_]", name, maxsplit=1)[0]
+        topic = parts[1] if len(parts) > 2 else re.split(r"[-_]", name, maxsplit=1)[0]
         role = "参考" if name.startswith("来源_") else "事实"
         return f"主题:{topic}", role, "默认"
     if parts[0] == "04_竞赛":
@@ -162,7 +170,7 @@ def main():
         additions = [f"{key}: {values[key]}" for key in added_keys]
         note = banner(scope, role, retrieval)
         body = "\n".join(lines[end + 1:])
-        needs_banner = bool(note and note not in body)
+        needs_banner = bool(note and not any(marker in body for marker in BANNER_MARKERS))
         if not additions and not needs_banner:
             continue
 

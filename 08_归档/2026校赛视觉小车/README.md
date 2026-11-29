@@ -16,7 +16,7 @@
 
 ## 归档范围说明（重要）
 
-按知识库约定（见 [[AI导航]] 第 5 节），本归档**只含用户代码模块**：
+按知识库约定（见 [[知识库契约]]），本归档**只含用户代码模块**：
 
 - 已归档：`Core/Inc` 与 `Core/Src` 中的用户模块（Encoder / Key / Motor / OLED / PID / PWM / Tracking / MPU6050）、`Project.ioc`、`platformio.ini`。
 - **未归档**（CubeMX 自动生成，不入库）：`main.c`、`main.h`、`gpio.c/h`、`tim.c/h`、`usart.c/h`、`i2c.c/h`、`stm32f1xx_*.c`、`Drivers/`（HAL + CMSIS）、`Startup/`。

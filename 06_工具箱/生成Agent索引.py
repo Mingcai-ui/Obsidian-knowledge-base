@@ -61,6 +61,8 @@ def main():
         fm, body_start = parse_frontmatter(text)
         if fm.get("检索策略") != "默认":
             continue
+        if fm.get("状态") == "归档" or fm.get("文档角色") in {"历史", "个人偏好"}:
+            continue
         rows.append({
             "path": rel.as_posix(),
             "title": path.stem,

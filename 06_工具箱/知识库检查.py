@@ -163,8 +163,8 @@ def main():
         if rel.startswith("00_收件箱/") and fm.get("检索策略") != "材料处理":
             print(f"  x {rel} -> 收件箱文档检索策略必须为 材料处理")
             bad += 1
-        if rel.startswith("08_归档/") and fm.get("检索策略") not in {"显式历史", "默认", "维护任务"}:
-            print(f"  x {rel} -> 归档文档检索策略必须为 显式历史、默认 或 维护任务")
+        if rel.startswith("08_归档/") and fm.get("检索策略") not in {"显式历史", "默认", "维护任务", "个人上下文"}:
+            print(f"  x {rel} -> 归档文档检索策略必须为 显式历史、默认、维护任务 或 个人上下文")
             bad += 1
         if fm.get("适用范围") == "个人" and fm.get("检索策略") != "个人上下文":
             print(f"  x {rel} -> 个人文档检索策略必须为 个人上下文")
@@ -206,6 +206,15 @@ def main():
             warn += 1
         if fm.get("标签") == "[]":
             print(f"  ! {rel} -> 空标签")
+            warn += 1
+        if fm.get("状态") == "归档" and not rel.startswith("08_归档/"):
+            print(f"  ! {rel} -> 状态为归档但仍在活跃目录")
+            warn += 1
+        if fm.get("检索策略") == "默认" and fm.get("文档角色") in {"历史", "个人偏好"}:
+            print(f"  ! {rel} -> 历史/个人文档不应默认检索")
+            warn += 1
+        if len(raw.encode("utf-8")) > 24 * 1024 and rel != "Agent索引.md":
+            print(f"  ! {rel} -> 文档超过 24KB，建议按主题拆分")
             warn += 1
         verified = fm.get("最后核验", "")
         if fm.get("状态") == "进行中" and verified and verified != "未核验" and rel not in STALE_EXEMPT and fm.get("文档角色") not in {"规则", "索引", "模板"}:
