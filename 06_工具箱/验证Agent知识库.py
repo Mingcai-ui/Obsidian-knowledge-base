@@ -52,7 +52,8 @@ def main():
     check("AI导航 入口精简", nav_lines <= 80, f"{nav_lines} 行")
 
     modbus = read("01_项目/2026_Modbus边缘采集网关/Modbus边缘采集网关-主档卡.md")
-    lora = read("01_项目/2027_低功耗LoRa无线采集节点/低功耗LoRa无线采集节点-主档卡.md")
+    lora_rel = "02_知识库/01_单片机MCU/2027_低功耗LoRa无线采集节点/低功耗LoRa无线采集节点-主档卡.md"
+    lora = read(lora_rel)
     forbidden_headings = ["## 工程纪律", "## 阶段计划", "## 面试防御题", "## 弱点", "## 排坑记录", "## 架构冗余答辩"]
     check("主档卡无混合章节", not any(h in modbus or h in lora for h in forbidden_headings))
     check("Modbus 当前事实正确", "P0 已编译、上板并验收通过" in modbus and "P1–P3 尚未完成" in modbus)
@@ -61,12 +62,15 @@ def main():
     check("LoRa 主档无个人方向外溢", "放弃学习 CAN" not in lora and "放弃 Linux" not in lora)
 
     modbus_rule = read("01_项目/2026_Modbus边缘采集网关/Modbus项目工程约束.md")
-    lora_rule = read("01_项目/2027_低功耗LoRa无线采集节点/LoRa项目工程约束.md")
+    lora_rule = read("02_知识库/01_单片机MCU/2027_低功耗LoRa无线采集节点/LoRa项目工程约束.md")
     check("项目纪律有作用域", "只约束 Modbus" in modbus_rule and "只约束低功耗 LoRa" in lora_rule)
 
     for rel in ["个人画像.md", "求职方向与一年学习规划.md", "嵌入式学习路线.md"]:
         fm = frontmatter(rel)
         check(f"个人文档隔离: {rel}", fm.get("适用范围") == "个人" and fm.get("检索策略") == "个人上下文")
+        check(f"个人文档事实截止: {rel}", bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", fm.get("事实截止", ""))))
+    check("Modbus 主档有事实截止", frontmatter("01_项目/2026_Modbus边缘采集网关/Modbus边缘采集网关-主档卡.md").get("事实截止") == "2026-11-30")
+    check("LoRa 主档有事实截止", frontmatter(lora_rel).get("事实截止") == "2026-11-30")
     career = read("求职方向与一年学习规划.md")
     check("求职规划标注历史时效", "2026-11-30 校准" in career and "历史版本" in career)
 
@@ -74,6 +78,9 @@ def main():
     check("Agent索引非空", len(index_rows) >= 80, f"{len(index_rows)} 篇")
     check("Agent索引无归档路径", all("`08_归档/" not in row for row in index_rows))
     check("Agent索引无收件箱路径", all("`00_收件箱/" not in row for row in index_rows))
+    index_paths = [match.group(1) for row in index_rows if (match := re.search(r"`([^`]+\.md)`", row))]
+    check("Agent索引路径全部存在", bool(index_paths) and all((ROOT / rel).exists() for rel in index_paths), f"{len(index_paths)} 个路径")
+    check("LoRa 索引使用新路径", lora_rel in index_paths)
 
     cmsis_files = [
         "02_知识库/01_单片机MCU/FreeRTOS/CMSIS-RTOS2函数速查表-STM32CubeMX版.md",
@@ -99,6 +106,21 @@ def main():
     check("FreeRTOS 进度退出默认检索", not progress_active and len(progress_archive) == 4)
     check("CubeMX 来源已归档", (ROOT / "08_归档/ST官方参考资料/来源_STM32CubeMX版本发布说明.md").exists())
     check("校赛复盘已归档", (ROOT / "08_归档/2026校赛视觉小车/2026校赛_视觉小车.md").exists())
+
+    oled_active = read("02_知识库/01_单片机MCU/OLED显示_软件I2C驱动.md")
+    oled_archive = read("08_归档/可移植模块代码/OLED/OLED_介绍.md")
+    oled_pitfall = read("09_排坑/OLED阻塞刷新_主循环钉死致串口批量丢帧.md")
+    check("OLED 软件 I2C 场景边界", "软件 I2C" in oled_active and "不适用" in oled_active)
+    check("OLED 归档复用边界", "复用边界（先读）" in oled_archive and "软件 I2C" in oled_archive)
+    check("OLED 硬件 I2C 数据不外溢", "只适用于本文的硬件 I2C" in oled_pitfall)
+
+    p0_plan = read("08_归档/Modbus项目详情/详档_主站P0执行计划.md")
+    check("P0 五步总览完整", "## 五步总览" in p0_plan and "| 0 |" in p0_plan and "| 4 |" in p0_plan and "可推迟到 P1" in p0_plan)
+    ore = read("09_排坑/DHT11采样关中断_串口ORE偶发丢帧.md")
+    check("ORE 机制表述准确", "RXNE" in ore and "覆盖数据寄存器" in ore and "很容易撞上" in ore)
+
+    agents = read("AGENTS.md")
+    check("引用存在性规则入入口", "不得虚构外层指令" in agents and "非历史任务不得读取归档补证" in agents)
 
     failed = 0
     for name, ok, detail in checks:

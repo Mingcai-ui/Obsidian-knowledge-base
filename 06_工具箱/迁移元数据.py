@@ -128,7 +128,9 @@ def infer(rel: str):
     return "全局", "参考", "默认"
 
 
-def banner(scope: str, role: str, retrieval: str):
+def banner(scope: str, role: str, retrieval: str, rel: str = ""):
+    if rel == "00_收件箱/Agent测试提示词.md" or (rel.startswith("00_收件箱/") and role == "参考"):
+        return None
     if retrieval == "个人上下文":
         return "> 个人上下文：仅在用户询问个人能力、学习规划或职业方向时使用，不得作为技术事实或全局规则。"
     if retrieval == "材料处理":
@@ -168,7 +170,7 @@ def main():
         }
         added_keys = [key for key in REQUIRED if key not in existing]
         additions = [f"{key}: {values[key]}" for key in added_keys]
-        note = banner(scope, role, retrieval)
+        note = banner(scope, role, retrieval, rel)
         body = "\n".join(lines[end + 1:])
         needs_banner = bool(note and not any(marker in body for marker in BANNER_MARKERS))
         if not additions and not needs_banner:

@@ -12,6 +12,7 @@
 # OLED 0.96寸显示：软件 I2C 驱动
 
 > 来源：江协科技开源 OLED 驱动 V2.0（jiangxiekeji.com，可自由用于项目，版权归江协科技）
+> **场景边界**：本文是软件 I2C 驱动。Modbus 排坑中的 93ms、100kHz/400kHz 和 `<16ms` 数据来自硬件 I2C 工程，不适用于本文的 GPIO 位翻转实现。
 
 ## 硬件接线
 - 4 针 I2C：`SCL = PB8`、`SDA = PB9`（在 `main.h` 中定义为 `OLED_SCL_Pin` / `OLED_SDA_Pin`）。

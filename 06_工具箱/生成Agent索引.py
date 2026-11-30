@@ -70,6 +70,7 @@ def main():
             "scope": fm.get("适用范围", ""),
             "role": fm.get("文档角色", ""),
             "status": fm.get("状态", ""),
+            "fact_date": fm.get("事实截止", ""),
             "verified": fm.get("最后核验", ""),
             "summary": summary(text.splitlines(), body_start),
         })
@@ -94,15 +95,15 @@ def main():
         "",
         f"当前收录：**{len(rows)} 篇**。",
         "",
-        "| 文档 | 路径 | 类型 | 适用范围 | 角色 | 状态 | 最后核验 | 摘要 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| 文档 | 路径 | 类型 | 适用范围 | 角色 | 状态 | 事实截止 | 最后核验 | 摘要 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in rows:
         title = row["title"].replace("|", "\\|")
         path = row["path"].replace("|", "\\|")
         summary_text = row["summary"].replace("|", "\\|")
         lines.append(
-            f"| [[{title}]] | `{path}` | {row['type']} | {row['scope']} | {row['role']} | {row['status']} | {row['verified']} | {summary_text} |"
+            f"| [[{title}]] | `{path}` | {row['type']} | {row['scope']} | {row['role']} | {row['status']} | {row['fact_date']} | {row['verified']} | {summary_text} |"
         )
     lines.extend([
         "",

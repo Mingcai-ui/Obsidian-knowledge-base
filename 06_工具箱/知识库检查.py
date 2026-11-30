@@ -6,8 +6,7 @@
     python 06_工具箱/知识库检查.py
 
 契约依据：90_系统/知识库契约.md、90_系统/元数据规范.md
-【1】~【3】为结构检查，计入退出码；【4】为内容质量建议项（对话腔 /
-空标签 / 停滞笔记 / 空壳笔记 / 检索策略风险），只提示不计入退出码。
+【1】断链与 Agent 索引路径，计入退出码；【2】frontmatter 与治理元数据，计入退出码；【3】同名冲突，计入退出码；【4】内容质量建议项，只提示不计入退出码。
 """
 import datetime
 import os
@@ -110,6 +109,14 @@ def main():
             if stem and stem not in names:
                 print(f"  x {rel} -> [[{target}]]")
                 broken += 1
+    index_file = os.path.join(ROOT, "Agent索引.md")
+    if os.path.exists(index_file):
+        with open(index_file, encoding="utf-8", errors="ignore") as fh:
+            for line in fh:
+                match = re.search(r"`([^`]+\.md)`", line)
+                if match and not os.path.exists(os.path.join(ROOT, match.group(1))):
+                    print(f"  x Agent索引.md -> 路径不存在 {match.group(1)}")
+                    broken += 1
     print("  OK 无断链" if broken == 0 else f"  共 {broken} 处断链")
     print()
 
@@ -159,6 +166,13 @@ def main():
                 datetime.datetime.strptime(verified, "%Y-%m-%d")
             except ValueError:
                 print(f"  x {rel} -> 最后核验「{verified}」不是 YYYY-MM-DD 或 未核验")
+                bad += 1
+        fact_date = fm.get("事实截止", "")
+        if fact_date and fact_date != "未核验":
+            try:
+                datetime.datetime.strptime(fact_date, "%Y-%m-%d")
+            except ValueError:
+                print(f"  x {rel} -> 事实截止「{fact_date}」不是 YYYY-MM-DD 或 未核验")
                 bad += 1
         if rel.startswith("00_收件箱/") and fm.get("检索策略") != "材料处理":
             print(f"  x {rel} -> 收件箱文档检索策略必须为 材料处理")
@@ -213,7 +227,7 @@ def main():
         if fm.get("检索策略") == "默认" and fm.get("文档角色") in {"历史", "个人偏好"}:
             print(f"  ! {rel} -> 历史/个人文档不应默认检索")
             warn += 1
-        if len(raw.encode("utf-8")) > 24 * 1024 and rel != "Agent索引.md":
+        if len(raw.encode("utf-8")) > 24 * 1024 and rel != "Agent索引.md" and not rel.startswith("00_收件箱/"):
             print(f"  ! {rel} -> 文档超过 24KB，建议按主题拆分")
             warn += 1
         verified = fm.get("最后核验", "")
