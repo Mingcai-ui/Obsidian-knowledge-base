@@ -28,6 +28,7 @@ FM_EXEMPT = {"AGENTS.md", "README.md", "知识库上手指南_给师弟.md"}
 FM_EXEMPT_PREFIX = ("07_模板/", "07_模板\\", ".trae/")
 
 LINK_RE = re.compile(r"\[\[([^\]\|#]+)")
+EMPTY_LINK_RE = re.compile(r"\[\[\s*\]\]")
 FENCE_RE = re.compile(r"^\s*```")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
 FM_KEY_RE = re.compile(r"^([\u4e00-\u9fa5A-Za-z_]+):")
@@ -109,6 +110,10 @@ def main():
             if stem and stem not in names:
                 print(f"  x {rel} -> [[{target}]]")
                 broken += 1
+        empty_links = len(EMPTY_LINK_RE.findall(body))
+        if empty_links:
+            print(f"  x {rel} -> {empty_links} 处空双链 [[]]")
+            broken += empty_links
     index_file = os.path.join(ROOT, "Agent索引.md")
     if os.path.exists(index_file):
         with open(index_file, encoding="utf-8", errors="ignore") as fh:

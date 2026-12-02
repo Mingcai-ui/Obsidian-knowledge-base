@@ -6,7 +6,8 @@
 适用范围: 主题:FreeRTOS
 文档角色: 知识
 检索策略: 默认
-最后核验: 未核验
+最后核验: 2026-11-30
+来源: FreeRTOS 官方任务实现与 vTaskDelete 文档
 ---
 
 # FreeRTOS 任务管理与消息队列
@@ -33,7 +34,7 @@ void vTaskDelete(TaskHandle_t xTaskToDelete);   // 传 NULL = 删除自己
 
 - 栈深度单位是「字」（4 字节），用 printf / 字符串的任务要留够，不够就 HardFault。
 - 创建失败返回 `pdFAIL`（堆不足）。
-- 任务函数**不能返回**（返回 = 隐式删除自己）；空闲任务负责回收被删任务的栈。
+- 任务函数**不要依赖直接返回来退出**：显式调用 `vTaskDelete(NULL)`；空闲任务负责回收被删任务的栈。
 - `vTaskStartScheduler()` 之后由调度器接管任务。
 
 用法（放 `main()` 初始化一次）：

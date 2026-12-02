@@ -6,7 +6,8 @@
 适用范围: 主题:FreeRTOS
 文档角色: 知识
 检索策略: 默认
-最后核验: 未核验
+最后核验: 2026-11-30
+来源: CMSIS-RTOS2 官方 API 文档（osKernelLock / osThreadExit / 线程销毁语义）
 ---
 
 # CMSIS-RTOS2 API 对照与常见坑：原生 FreeRTOS、CMSIS-RTOS v1/v2
@@ -37,7 +38,7 @@
 | 获取节拍数 | `osKernelGetTickCount()` | `xTaskGetTickCount()` |
 | 节拍频率 | `osKernelGetTickFreq()` | `configTICK_RATE_HZ` |
 | 锁调度器 | `osKernelLock()` / `osKernelUnlock()` | `vTaskSuspendAll()` / `xTaskResumeAll()` |
-| 进入临界区 | 无（用 `osKernelLock` 或直接调原生） | `taskENTER_CRITICAL()` / `taskEXIT_CRITICAL()` |
+| 进入临界区 | 无直接等价 API；`osKernelLock` 只锁调度，不是关中断 | `taskENTER_CRITICAL()` / `taskEXIT_CRITICAL()` |
 | 关中断 | 无 | `taskDISABLE_INTERRUPTS()` / `taskENABLE_INTERRUPTS()` |
 | 断言 | `configASSERT` 同 | `configASSERT` |
 
@@ -162,11 +163,11 @@
 | 3 | **忽略创建函数的返回值** | 内存不够时静默失败，运行起来才发现线程没跑 | 每次 `osThreadNew` / `osXxxNew` 后加 `configASSERT(handle != NULL)` |
 | 4 | **在中断里调用非白名单函数** | 返回 `osErrorISR` 或触发断言 | 记住 [第 0.7 章白名单](CMSIS-RTOS2函数速查表-STM32CubeMX版.md#07-isr-安全性一览重点与原生-api-最大差异)；不确定时用 `osThreadFlagsSet` / `osSemaphoreRelease` / `osMessageQueuePut(…,0U)` |
 | 5 | **RTOS 任务里用 `HAL_Delay()`** | 其他任务全部卡死，系统失去实时性 | 用 `osDelay()`。CubeMX 启用 FreeRTOS 后，**HAL 时基建议改为其他 TIM**（CubeMX 会提示 `Timebase Source` 冲突） |
-| 6 | **`osMessageQueuePut`/`Get` 在中断里传非 0 超时** | 返回 `osErrorParameter` | 中断里第二个时间参数必须写 `0U` |
+| 6 | **`osMessageQueuePut`/`Get` 在中断里传非 0 超时** | 返回 `osErrorParameter` | 中断里 `timeout` 参数必须写 `0U`；它是 Put/Get 的第 4 个参数，不是“第二个时间参数” |
 | 7 | **改了 `configMAX_PRIORITIES`** | 优先级"塌陷"，抢占失效（Normal 和 Realtime 变成同级） | 保持默认 56；非要改小，就要同步降低所有线程的 CMSIS 优先级 |
 | 8 | **线程设为 `osPriorityIdle`** | 线程几乎拿不到 CPU | 最低用 `osPriorityLow` 及以上 |
 | 9 | **`osEventFlagsWait` 的 flags 传 0，或不检查 bit31** | 返回 `osFlagsErrorParameter`；把错误码当标志值用 | flags 必须非 0；返回值必须先判 `(ret & osFlagsError) == 0` |
-| 10 | **线程函数里 `return`** | 进入 HardFault | 用 `for(;;)` 死循环；要退出用 `osThreadExit()` |
+| 10 | **线程函数里直接 `return`** | CMSIS-RTOS2 规范中返回会终止线程；不同移植层行为需核对，不能笼统写成必然 HardFault | 长期任务用 `for(;;)`；需要退出时显式调用 `osThreadExit()`，不要依赖隐式返回 |
 | 11 | **在 `osKernelStart()` 之前调用阻塞 API** | 断言失败或行为异常 | `osKernelStart()` 之前只能创建对象，不能 `osDelay`、不能带超时地 Acquire |
 | 12 | **代码写在 `USER CODE` 区之外** | 下次 CubeMX 生成代码时全部丢失 | 严格在 `/* USER CODE BEGIN xxx */` 和 `/* USER CODE END xxx */` 之间写 |
 

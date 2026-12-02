@@ -6,7 +6,7 @@
 适用范围: 主题:编程语言
 文档角色: 知识
 检索策略: 默认
-最后核验: 未核验
+最后核验: 2026-11-30
 ---
 
 # C命名规范 · 规则 R1~R10
@@ -36,7 +36,7 @@
 | 长寿命名禁止 | 文件作用域变量、结构体成员、函数名、类型名、宏名 | `buf` `cnt` `len` |
 | 短寿命名允许 | 函数参数、函数体内局部变量 | 通用短词 `len` `buf` `addr` `value` `crc` `req` `resp` `out` `now` `ch` 可用 |
 
-- 长寿命名必须"领域词 + 角色词"：`frame_len` `tx_buf` `err_cnt` 合法（禁词做后缀且有领域限定）；裸 `len` `buf` `cnt` 做 static 变量 / 成员 / 参数名不合法。
+- 长寿命名必须"领域词 + 角色词"：`frame_len` `tx_buf` `err_cnt` 合法（禁词做后缀且有领域限定）；裸 `len` `buf` `cnt` 做 static 变量或结构体成员不合法，函数参数和函数体内局部变量可按短寿命名规则使用。
 - 项目概念缩写一律展开：`cfg→config` `rt→runtime` `idx→index` `bc→byte_count` `exc→exception` `comp→component` `cbs→callbacks`。
 - 判定口诀：**这个名字活得比一个函数久吗？久 → 必须带领域含义。**
 

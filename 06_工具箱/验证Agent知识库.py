@@ -72,7 +72,14 @@ def main():
     check("Modbus 主档有事实截止", frontmatter("01_项目/2026_Modbus边缘采集网关/Modbus边缘采集网关-主档卡.md").get("事实截止") == "2026-11-30")
     check("LoRa 主档有事实截止", frontmatter(lora_rel).get("事实截止") == "2026-11-30")
     career = read("求职方向与一年学习规划.md")
-    check("求职规划标注历史时效", "2026-11-30 校准" in career and "历史版本" in career)
+    check("求职规划标注当前时效", "2026-11-30 校准" in career and "2027 秋招" in career)
+    check("求职规划不冒充项目事实", "当前不能把 MQTT 上云、离线缓存或 LoRa 写成已完成" in career)
+    profile = read("个人画像.md")
+    route = read("嵌入式学习路线.md")
+    check("学业状态已校准", "学分已修满" in profile and "GPA 与 2026-10-16 快照相比没有变化" in profile)
+    check("Git 推送失败已记录", "尝试推送失败" in profile and "尝试推送失败" in route)
+    check("FreeRTOS 改为项目制学习", "项目实际引入 FreeRTOS" in profile and "项目实际引入时" in route)
+    check("CAN/Linux 非长期方向", "CAN 和 Linux 不作为长期学习方向" in route and "不作为长期学习方向" in career)
 
     index_rows = [line for line in read("Agent索引.md").splitlines() if line.startswith("| [[")]
     check("Agent索引非空", len(index_rows) >= 80, f"{len(index_rows)} 篇")
