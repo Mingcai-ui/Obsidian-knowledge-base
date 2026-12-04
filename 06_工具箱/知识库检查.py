@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-知识库健康检查（断链 / frontmatter / 同名冲突 / 内容质量）
+知识库健康检查（断链 / frontmatter / 同名冲突 / 内容质量 / 资产与标签）
 
 用法（在知识库根目录）：
     python 06_工具箱/知识库检查.py
 
 契约依据：90_系统/知识库契约.md、90_系统/元数据规范.md
-【1】断链与 Agent 索引路径，计入退出码；【2】frontmatter 与治理元数据，计入退出码；【3】同名冲突，计入退出码；【4】内容质量建议项，只提示不计入退出码。
+【1】断链与 Agent 索引路径，计入退出码；【2】frontmatter 与治理元数据，计入退出码；【3】同名冲突，计入退出码；【4】内容质量与【5】资产引用、标签一致性为建议项，只提示不计入退出码。
 """
 import datetime
 import os
 import re
 import sys
 from collections import defaultdict
+from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {".git", ".workbuddy", ".trae", ".obsidian"}
@@ -29,6 +30,9 @@ FM_EXEMPT_PREFIX = ("07_模板/", "07_模板\\", ".trae/")
 
 LINK_RE = re.compile(r"\[\[([^\]\|#]+)")
 EMPTY_LINK_RE = re.compile(r"\[\[\s*\]\]")
+MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+ASSET_TEXT_RE = re.compile(r"(?<![A-Za-z0-9_./-])assets/[^\s<>\"'`\[\]()|]+")
+INSPECTION_REPORT_RE = re.compile(r"^00_收件箱/巡检_\d{4}-\d{2}-\d{2}\.md$")
 FENCE_RE = re.compile(r"^\s*```")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
 FM_KEY_RE = re.compile(r"^([\u4e00-\u9fa5A-Za-z_]+):")
@@ -84,6 +88,19 @@ def parse_frontmatter(raw):
         if m:
             fm[m.group(1)] = line.split(":", 1)[1].strip()
     return fm, 0
+
+
+def normalize_asset_target(target, source_rel):
+    """把双链或 Markdown 链接目标归一化为 assets/ 下的库内路径。"""
+    target = unquote(target.strip().split("#", 1)[0].split("?", 1)[0]).replace("\\", "/")
+    if not target or "://" in target or target.startswith("//"):
+        return ""
+    if target.startswith("assets/"):
+        return os.path.normpath(target).replace("\\", "/")
+    if target.startswith("/"):
+        return ""
+    resolved = os.path.normpath(os.path.join(os.path.dirname(source_rel), target)).replace("\\", "/")
+    return resolved if resolved.startswith("assets/") else ""
 
 
 def main():
@@ -188,6 +205,13 @@ def main():
         if fm.get("适用范围") == "个人" and fm.get("检索策略") != "个人上下文":
             print(f"  x {rel} -> 个人文档检索策略必须为 个人上下文")
             bad += 1
+        created = fm.get("创建", "")
+        if created:
+            try:
+                datetime.datetime.strptime(created, "%Y-%m-%d")
+            except ValueError:
+                print(f"  x {rel} -> 创建「{created}」不是 YYYY-MM-DD")
+                bad += 1
         legacy = {"type", "status", "trust_level", "platform", "mcu", "package", "created"} & set(fm)
         if legacy:
             print(f"  x {rel} -> 残留英文键 {sorted(legacy)}")
@@ -251,6 +275,73 @@ def main():
                 print(f"  ! {rel} -> 正文仅 {body_lines} 行，疑似空壳")
                 warn += 1
     print("  OK 无腐化迹象" if warn == 0 else f"  共 {warn} 处建议（不计入退出码）")
+    print()
+
+    # ---------- 5. 资产引用与标签一致性（建议项，不计入退出码） ----------
+    print("【5】资产引用与标签一致性（建议项）")
+    extra_warn = 0
+    assets_root = os.path.join(ROOT, "assets")
+    asset_files = []
+    if os.path.isdir(assets_root):
+        for dirpath, dirnames, filenames in os.walk(assets_root):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            for name in filenames:
+                if name == ".gitkeep":
+                    continue
+                full = os.path.join(dirpath, name)
+                asset_files.append(os.path.relpath(full, ROOT).replace("\\", "/"))
+
+    asset_refs = defaultdict(set)
+    asset_text_refs = defaultdict(set)
+    tag_cases = defaultdict(lambda: defaultdict(int))
+    for rel in md_files:
+        if rel.startswith(QUALITY_SKIP_PREFIX) or INSPECTION_REPORT_RE.match(rel):
+            continue
+        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="ignore") as fh:
+            raw = fh.read()
+        body = strip_code(raw)
+        for target in LINK_RE.findall(body):
+            normalized = normalize_asset_target(target, rel)
+            if normalized:
+                asset_refs[normalized].add(rel)
+            elif "/" not in target.strip():
+                for asset in asset_files:
+                    if os.path.basename(asset) == os.path.basename(target.strip()):
+                        asset_refs[asset].add(rel)
+        for target in MARKDOWN_LINK_RE.findall(body):
+            normalized = normalize_asset_target(target, rel)
+            if normalized:
+                asset_refs[normalized].add(rel)
+        for target in ASSET_TEXT_RE.findall(raw):
+            normalized = os.path.normpath(target.rstrip(".,;:!?，。；：！？）】")).replace("\\", "/")
+            if os.path.isfile(os.path.join(ROOT, normalized)):
+                asset_text_refs[normalized].add(rel)
+            else:
+                print(f"  ! {rel} -> 资产文本路径不存在 {normalized}")
+                extra_warn += 1
+
+        fm, _ = parse_frontmatter(raw)
+        for tag in fm.get("标签", "").strip("[]").split(","):
+            tag = tag.strip()
+            if re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", tag):
+                tag_cases[tag.casefold()][tag] += 1
+
+    for asset in sorted(asset_files):
+        if asset_refs.get(asset):
+            continue
+        if asset_text_refs.get(asset):
+            print(f"  ! {asset} -> 仅路径文本登记，未被文档链接或嵌入")
+        else:
+            print(f"  ! {asset} -> 活跃文档零引用")
+        extra_warn += 1
+
+    for folded, variants in sorted(tag_cases.items()):
+        if len(variants) > 1:
+            detail = " / ".join(f"{tag}×{count}" for tag, count in sorted(variants.items()))
+            print(f"  ! 标签大小写分裂 {folded}: {detail}")
+            extra_warn += 1
+
+    print("  OK 无资产或标签问题" if extra_warn == 0 else f"  共 {extra_warn} 处建议（不计入退出码）")
     print()
     print("检查完成。")
     return 1 if (broken or bad or dups) else 0

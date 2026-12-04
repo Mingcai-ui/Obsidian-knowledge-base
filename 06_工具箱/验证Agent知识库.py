@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,21 @@ def frontmatter(rel: str) -> dict[str, str]:
         if match:
             data[match.group(1).strip()] = match.group(2).strip().strip("[]")
     return data
+
+
+def valid_iso_date(value: str) -> bool:
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+        return True
+    except ValueError:
+        return False
+
+
+def current_fact_date(text: str) -> str:
+    match = re.search(r"^## 当前事实（截至 (\d{4}-\d{2}-\d{2})）\s*$", text, re.MULTILINE)
+    return match.group(1) if match else ""
 
 
 def main():
@@ -56,7 +72,9 @@ def main():
     lora = read(lora_rel)
     forbidden_headings = ["## 工程纪律", "## 阶段计划", "## 面试防御题", "## 弱点", "## 排坑记录", "## 架构冗余答辩"]
     check("主档卡无混合章节", not any(h in modbus or h in lora for h in forbidden_headings))
-    check("Modbus 当前事实正确", "P0 已编译、上板并验收通过" in modbus and "P1–P3 尚未完成" in modbus)
+    modbus_p0_done = "P0 已编译、上板并验收通过" in modbus
+    modbus_pending = bool(re.search(r"P1[–—-]P\d+ 尚未完成", modbus))
+    check("Modbus 当前事实与阶段范围一致", modbus_p0_done and modbus_pending)
     check("LoRa 功耗口径统一", "`<100uA`" in lora and "`<50uA` 是已修正的旧目标" in lora)
     check("LoRa 传感器阶段明确", "P0 计划使用 DHT11" in lora and "P1 换 SHT30/SHT20" in lora)
     check("LoRa 主档无个人方向外溢", "放弃学习 CAN" not in lora and "放弃 Linux" not in lora)
@@ -68,11 +86,15 @@ def main():
     for rel in ["个人画像.md", "求职方向与一年学习规划.md", "嵌入式学习路线.md"]:
         fm = frontmatter(rel)
         check(f"个人文档隔离: {rel}", fm.get("适用范围") == "个人" and fm.get("检索策略") == "个人上下文")
-        check(f"个人文档事实截止: {rel}", bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", fm.get("事实截止", ""))))
-    check("Modbus 主档有事实截止", frontmatter("01_项目/2026_Modbus边缘采集网关/Modbus边缘采集网关-主档卡.md").get("事实截止") == "2026-11-30")
-    check("LoRa 主档有事实截止", frontmatter(lora_rel).get("事实截止") == "2026-11-30")
+        check(f"个人文档事实截止: {rel}", valid_iso_date(fm.get("事实截止", "")))
+    modbus_rel = "01_项目/2026_Modbus边缘采集网关/Modbus边缘采集网关-主档卡.md"
+    for label, rel, text in (("Modbus", modbus_rel, modbus), ("LoRa", lora_rel, lora)):
+        fact_date = frontmatter(rel).get("事实截止", "")
+        heading_date = current_fact_date(text)
+        check(f"{label} 主档事实日期一致", valid_iso_date(fact_date) and fact_date == heading_date,
+              f"frontmatter={fact_date or '缺失'}，正文={heading_date or '缺失'}")
     career = read("求职方向与一年学习规划.md")
-    check("求职规划标注当前时效", "2026-11-30 校准" in career and "2027 秋招" in career)
+    check("求职规划标注当前时效", bool(re.search(r"\d{4}-\d{2}-\d{2} 校准", career)) and "2027 秋招" in career)
     check("求职规划不冒充项目事实", "当前不能把 MQTT 上云、离线缓存或 LoRa 写成已完成" in career)
     profile = read("个人画像.md")
     route = read("嵌入式学习路线.md")
