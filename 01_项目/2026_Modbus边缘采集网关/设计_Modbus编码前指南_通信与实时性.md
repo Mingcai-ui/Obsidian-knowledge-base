@@ -1,7 +1,7 @@
 ---
 类型: 项目
 状态: 进行中
-标签: [项目, Modbus, 设计, 编码前, DMA, IDLE, 状态机, 验收, freertos, SHT30]
+标签: [项目, MODBUS, 设计, 编码前, DMA, IDLE, 状态机, 验收, FREERTOS, SHT30]
 创建: 2026-12-02
 适用范围: 项目:Modbus边缘采集网关
 文档角色: 参考

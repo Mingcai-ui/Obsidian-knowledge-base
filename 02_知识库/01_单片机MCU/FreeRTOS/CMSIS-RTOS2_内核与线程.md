@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 已完成
-标签: [freertos, CMSIS-RTOS2, stm32, CubeMX]
+标签: [FREERTOS, CMSIS-RTOS2, STM32, CUBEMX]
 创建: 2026-11-30
 适用范围: 主题:FreeRTOS
 文档角色: 知识

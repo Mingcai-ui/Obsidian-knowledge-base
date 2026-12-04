@@ -1,7 +1,7 @@
 ---
 类型: 工具
 状态: 进行中
-标签: [eide, jlink, cortex-debug, VSCode, 调试, stm32]
+标签: [EIDE, JLINK, CORTEX-DEBUG, VSCODE, 调试, STM32]
 创建: 2026-10-25
 适用范围: 主题:EIDE
 文档角色: 知识

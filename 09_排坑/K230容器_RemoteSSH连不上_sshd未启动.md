@@ -1,7 +1,7 @@
 ---
 类型: 排坑
 状态: 已完成
-标签: [K230, docker, WSL, SSH, Remote-SSH, VSCode]
+标签: [K230, DOCKER, WSL, SSH, REMOTE-SSH, VSCODE]
 创建: 2026-08-23
 适用范围: 主题:K230容器
 文档角色: 知识
