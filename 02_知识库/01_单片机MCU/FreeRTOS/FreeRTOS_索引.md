@@ -1,7 +1,7 @@
 ---
 类型: 索引
 状态: 进行中
-标签: [FREERTOS, CMSIS-RTOS2, STM32, 索引, MOC]
+标签: [FreeRTOS, CMSIS-RTOS2, STM32, 索引, MOC]
 创建: 2026-10-23
 适用范围: 主题:FreeRTOS
 文档角色: 索引

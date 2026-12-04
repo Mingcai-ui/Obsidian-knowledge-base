@@ -1,7 +1,7 @@
 ---
 类型: 排坑
 状态: 已完成
-标签: [MODBUS, RS485, UART, printf, 透传桥]
+标签: [Modbus, RS485, UART, printf, 透传桥]
 创建: 2026-11-12
 适用范围: 主题:Modbus帧
 文档角色: 知识

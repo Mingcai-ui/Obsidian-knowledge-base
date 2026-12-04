@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 进行中
-标签: [FREERTOS, STM32, 中断管理, 临界区, BASEPRI, PENDSV, NVIC]
+标签: [FreeRTOS, STM32, 中断管理, 临界区, BASEPRI, PENDSV, NVIC]
 创建: 2026-10-25
 适用范围: 主题:FreeRTOS
 文档角色: 知识

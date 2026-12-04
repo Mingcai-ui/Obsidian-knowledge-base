@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 已完成
-标签: [FREERTOS, CMSIS-RTOS2, STM32, CUBEMX, 速查表, API]
+标签: [FreeRTOS, CMSIS-RTOS2, STM32, CubeMX, 速查表, API]
 创建: 2026-10-23
 适用范围: 主题:FreeRTOS
 文档角色: 索引

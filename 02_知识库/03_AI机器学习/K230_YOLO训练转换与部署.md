@@ -1,7 +1,7 @@
 ---
 类型: 知识
 状态: 已完成
-标签: [K230, CANMV, YOLO, NNCASE, 目标检测, 边缘AI, 电赛]
+标签: [K230, CANMV, Yolo, NNCASE, 目标检测, 边缘AI, 电赛]
 创建: 2026-08-23
 来源: 学不会电磁场B站教程蒸馏（核心视频 BV1dvHAzrEkB）+ 转换镜像 .bash_history 一手证据 + 嘉楠官方文档交叉验证
 适用范围: 主题:AI机器学习

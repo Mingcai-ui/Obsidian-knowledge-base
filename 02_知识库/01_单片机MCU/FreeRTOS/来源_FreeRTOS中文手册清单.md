@@ -1,7 +1,7 @@
 ---
 类型: 来源
 状态: 进行中
-标签: [FREERTOS, 手册, 资源清单, CMSIS-RTOS2, API参考]
+标签: [FreeRTOS, 手册, 资源清单, CMSIS-RTOS2, API参考]
 来源: 综合（见正文各部分链接）
 创建: 2026-10-23
 适用范围: 主题:FreeRTOS
