@@ -151,6 +151,58 @@ def main():
     agents = read("AGENTS.md")
     check("引用存在性规则入入口", "不得虚构外层指令" in agents and "非历史任务不得读取归档补证" in agents)
 
+    # 2026-12-10 任务闭环与记忆分层：只新增断言，不改变既有 40 项检查。
+    loop_rel = "90_系统/协作规范_任务闭环.md"
+    memory_rel = "90_系统/记忆与收尾规则.md"
+    spec_template_rel = "07_模板/模板_任务规格.md"
+    check("任务闭环与记忆规则齐全", all((ROOT / rel).exists() for rel in (loop_rel, memory_rel)))
+    check("Spec 模板存在", (ROOT / spec_template_rel).exists())
+
+    loop = read(loop_rel)
+    memory = read(memory_rel)
+    routing = read("90_系统/检索与任务路由.md")
+    contract = read("90_系统/知识库契约.md")
+    metadata = read("90_系统/元数据规范.md")
+    permissions = read("90_系统/维护与权限.md")
+    collaboration = read("90_系统/人机协作规范.md")
+    nav = read("AI导航.md")
+
+    check("AGENTS 接入四模式与闭环入口",
+          all(term in agents for term in ("Ask", "Plan", "Execute", "Review", "[[协作规范_任务闭环]]", "[[记忆与收尾规则]]")))
+    check("AI导航登记闭环与记忆规则",
+          "[[协作规范_任务闭环]]" in nav and "[[记忆与收尾规则]]" in nav)
+    check("协作总入口连接任务闭环", "[[协作规范_任务闭环]]" in collaboration)
+    check("任务闭环包含五闸门和续做边界",
+          all(term in loop for term in ("G0", "G1", "G2", "G3", "G4", "用户明确续做", "不得通过扫描全部历史日记")))
+    check("Spec 批准不等于代码授权",
+          "批准 Spec 不等于批准修改代码" in agents
+          and "不自动构成代码修改授权" in contract
+          and "也不因写入 Spec 而获得代码、Git、删除或推送授权" in permissions)
+    check("活动 Spec 读取例外一致",
+          "活动任务 Spec 是收件箱的读取例外" in contract
+          and "唯一例外是用户明确续做" in routing
+          and "只有用户明确续做" in metadata)
+    check("Spec 生命周期与权威文档边界明确",
+          "### 3.1 活动 Spec 生命周期" in permissions
+          and "不替代主档卡、执行路线、项目待办或维护记录" in permissions)
+    check("记忆分层覆盖项目/个人/日志/全局/Qoder",
+          all(term in memory for term in ("项目当前事实", "个人能力与学习", "会话工作日志", "WorkBuddy 全局记忆", "Qoder 主题记忆")))
+    check("日记仅作线索且不自动同步 Qoder",
+          "日记、摘要和 AI 生成的记忆只作检索线索" in memory
+          and "不自动复制为 WorkBuddy 全局记忆，也不做双向同步" in memory)
+    check("FreeRTOS 旧进度路径不再作为现行硬编码",
+          "FreeRTOS_学习进度_2026-10-23.md" not in agents + routing + collaboration
+          and "不得虚构该路径" in memory
+          and "08_归档/FreeRTOS学习进度/" in memory)
+
+    spec_text = read(spec_template_rel)
+    spec_sections = ("目标与非目标", "事实基线与证据", "授权边界", "任务拆解与依赖",
+                     "验收标准", "验证计划与记录", "收尾与去向", "批准记录")
+    check("Spec 模板必备字段完整", all(section in spec_text for section in spec_sections))
+
+    regression = read("06_工具箱/Agent回归测试.md")
+    check("H01-H06 语义回归场景已登记", all(f"H{number:02d}" in regression for number in range(1, 7)))
+
     failed = 0
     for name, ok, detail in checks:
         print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"（{detail}）" if detail else ""))
