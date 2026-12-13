@@ -1,6 +1,6 @@
 {
   "说明": "C命名规范机器词表（唯一事实源）。06_工具箱/命名检查.py 直接读取本文件；改词表先改这里，再同步 C命名规范_规则.md 与 C命名规范_AGENTS粘贴版.md。",
-  "更新": "2026-11-20",
+  "更新": "2026-12-13",
   "banned_everywhere": ["data", "info", "tmp", "temp", "val", "var", "obj", "item", "thing", "flag", "cfg", "rt", "idx", "bc", "exc"],
   "banned_longlived": ["buf", "cnt", "len"],
   "shortlived_ok": ["len", "buf", "addr", "value", "crc", "req", "resp", "out", "now", "ch"],
@@ -18,5 +18,8 @@
   "exempt_files": ["OLED.c", "OLED.h", "OLED_Data.c", "OLED_Data.h", "dht11.c", "dht11.h", "mpu6050.c", "mpu6050.h", "cJSON.c", "cJSON.h"],
   "exempt_prefixes": ["HAL_", "OLED_", "DHT11_", "MPU6050_", "Kalman_"],
   "legacy_identifiers": ["uartDataHandler_PC", "uartDataHandler_Modbus", "MODBUS_CRC16", "DataCounter_Modbus", "uartPacketComplatedFlag", "RxInterruptFlag", "uartTimeCounter", "ModbusRx", "Kalman_getAngle", "UART5_IRQHandler"],
-  "skip_dirs": ["Drivers", "build", ".git", ".obsidian", ".trae", "_diff_snapshot", "Middlewares", "_host_test"]
+  "skip_dirs": ["Drivers", "build", ".git", ".obsidian", ".trae", "_diff_snapshot", "Middlewares", "_host_test"],
+  "test_dirs": ["_host_test", "test", "tests", "stub", "stubs", "mocks"],
+  "vendor_dirs": ["cJSON", "third_party", "vendor", "thirdparty"],
+  "generated_patterns": ["_IRQHandler", "_Handler", "SystemInit"]
 }

@@ -11,7 +11,7 @@
 
 # C命名规范 · 存量代码策略
 
-原则：**新代码全遵守，存量代码分类豁免，不搞一刀切大改名。** 豁免清单的机器可读版在 `C命名规范_词表.json`（`exempt_files` / `exempt_prefixes` / `legacy_identifiers` / `skip_dirs`），改豁免先改 JSON。
+原则：**新代码全遵守，存量代码分类豁免，不搞一刀切大改名。** 豁免清单的机器可读版在 `C命名规范_词表.json`（`exempt_files` / `exempt_prefixes` / `legacy_identifiers` / `skip_dirs` / `test_dirs` / `vendor_dirs` / `generated_patterns`），改豁免先改 JSON。
 
 ## 三分类
 
@@ -21,7 +21,7 @@
 | 厂商/第三方驱动风格 | `OLED.c` `OLED_Data.c` `dht11.c` `mpu6050.c`（`Module_PascalCase`，参数 `X/Y/DataStruct/I2Cx`） | 保持原风格，**不混入 snake_case**，不批量改名 | 整文件豁免（`exempt_files`） |
 | 遗留接口 | `uartDataHandler_PC` `uartDataHandler_Modbus` `MODBUS_CRC16` | 被重构触及时改名并同步全部调用方；未触及不动 | 命中降级 INFO（`legacy_identifiers`） |
 
-目录级跳过：`Drivers/` `build/` `_diff_snapshot/` `Middlewares/` 等（`skip_dirs`），CubeMX 生成代码与 HAL 库不检查。
+目录级跳过：`Drivers/` `build/` `_diff_snapshot/` `Middlewares/` 等（`skip_dirs`），CubeMX 生成代码与 HAL 库不检查。另有两类免改词表的自动豁免：测试替身目录按 `test_dirs` 跳过（如 `_host_test/`、`tests/`），第三方库按 `vendor_dirs` 路径片段跳过（如 `cJSON/`、`third_party/`）；启动文件与中断入口这类生成函数按 `generated_patterns` 命中降级为 INFO（如 `*_IRQHandler`、`SystemInit`）。新增测试目录或第三方库时优先用这三项，不要逐个文件加进 `exempt_files`。
 
 ## 两条纪律
 

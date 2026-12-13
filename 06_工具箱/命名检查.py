@@ -122,14 +122,19 @@ def strip_comments_strings(text):
 
 
 def collect_files(paths, lex):
+    """收集待检查文件。目录级豁免：skip_dirs（构建/快照）与 test_dirs（测试替身）；
+    文件级豁免：exempt_files（按 basename）与 vendor_dirs（按路径片段，第三方库）。"""
     files, skipped = [], []
+    skip_dirs = set(lex["skip_dirs"]) | set(lex.get("test_dirs", []))
+    vendor_dirs = set(lex.get("vendor_dirs", []))
+    exempt_files = set(lex["exempt_files"])
     for p in paths:
         if os.path.isfile(p):
             if os.path.splitext(p)[1].lower() in C_EXTS:
                 files.append(p)
         elif os.path.isdir(p):
             for dirpath, dirnames, filenames in os.walk(p):
-                dirnames[:] = [d for d in dirnames if d not in lex["skip_dirs"]]
+                dirnames[:] = [d for d in dirnames if d not in skip_dirs]
                 for name in sorted(filenames):
                     if os.path.splitext(name)[1].lower() in C_EXTS:
                         files.append(os.path.join(dirpath, name))
@@ -138,7 +143,8 @@ def collect_files(paths, lex):
             sys.exit(2)
     result = []
     for f in files:
-        if os.path.basename(f) in lex["exempt_files"]:
+        parts = set(os.path.normpath(f).split(os.sep))
+        if os.path.basename(f) in exempt_files or (parts & vendor_dirs):
             skipped.append(f)
         else:
             result.append(f)
@@ -167,6 +173,7 @@ def check_file(path, lex):
     expansions = lex.get("concept_expansions", {})
     ijk = set(lex["loop_index_ok"])
     whitelist = set(lex.get("abbrev_whitelist", []))
+    generated = tuple(lex.get("generated_patterns", []))
 
     def add(line, level, code, msg, dedup=None):
         # 同名问题聚合：只报首现行号 + 出现次数，避免逐行刷屏
@@ -281,8 +288,8 @@ def check_file(path, lex):
         m = FUNC_DEF_RE.match(line)
         if m:
             name = m.group(1)
-            if name in legacy:
-                add(ln, "INFO", "C3", f"遗留函数 {name}（触及时改名并同步调用方）", dedup=name)
+            if name in legacy or (generated and name.endswith(generated)):
+                add(ln, "INFO", "C3", f"遗留或生成函数 {name}（触及时改名并同步调用方）", dedup=name)
             elif not any(name.startswith(p) for p in lex["exempt_prefixes"]):
                 if name.isupper():
                     add(ln, "ERROR", "C3", f"函数名全大写 {name}（形似宏）→ snake_case", dedup=name)
