@@ -15,8 +15,8 @@
     "cbs": "callbacks"
   },
   "loop_index_ok": ["i", "j", "k"],
-  "exempt_files": ["OLED.c", "OLED.h", "OLED_Data.c", "OLED_Data.h", "dht11.c", "dht11.h", "mpu6050.c", "mpu6050.h"],
+  "exempt_files": ["OLED.c", "OLED.h", "OLED_Data.c", "OLED_Data.h", "dht11.c", "dht11.h", "mpu6050.c", "mpu6050.h", "cJSON.c", "cJSON.h"],
   "exempt_prefixes": ["HAL_", "OLED_", "DHT11_", "MPU6050_", "Kalman_"],
-  "legacy_identifiers": ["uartDataHandler_PC", "uartDataHandler_Modbus", "MODBUS_CRC16", "DataCounter_Modbus", "uartPacketComplatedFlag", "RxInterruptFlag", "uartTimeCounter", "ModbusRx", "Kalman_getAngle"],
-  "skip_dirs": ["Drivers", "build", ".git", ".obsidian", ".trae", "_diff_snapshot", "Middlewares"]
+  "legacy_identifiers": ["uartDataHandler_PC", "uartDataHandler_Modbus", "MODBUS_CRC16", "DataCounter_Modbus", "uartPacketComplatedFlag", "RxInterruptFlag", "uartTimeCounter", "ModbusRx", "Kalman_getAngle", "UART5_IRQHandler"],
+  "skip_dirs": ["Drivers", "build", ".git", ".obsidian", ".trae", "_diff_snapshot", "Middlewares", "_host_test"]
 }
